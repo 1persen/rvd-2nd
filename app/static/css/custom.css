@@ -636,7 +636,7 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
-  padding-left: 0 !important;
+  padding-left: 32px !important;
   position: relative !important;
   z-index: 1 !important;
 }
@@ -865,7 +865,7 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
 /* Responsive: Mobile - stack everything */
 @media (max-width: 760px) {
   .public-site .home-page .branding-column {
-    padding-left: 0 !important;
+    padding-left: 24px !important;
   }
   .public-site .home-page .corner-ornament {
     width: 80px !important;
