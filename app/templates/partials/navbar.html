@@ -4,12 +4,12 @@
       <img src="/static/img/rv.png?v={{ tailwind_css_version | default("preview", true) }}" width="40" height="40" alt="">
       <span>Raja Voting<span class="brand-subtitle">Digital Platform</span></span>
     </a>
-    <nav class="desktop-nav" aria-label="Navigasi utama">
-      <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Home</a>
-      <a href="/events" {% if request.url.path.startswith('/events') %}aria-current="page"{% endif %}>Daftar Event</a>
-      <a href="/leaderboard" {% if request.url.path.startswith('/leaderboard') %}aria-current="page"{% endif %}>Peringkat</a>
-      <a href="/support" {% if request.url.path == '/support' %}aria-current="page"{% endif %}>Bantuan</a>
-    </nav>
+    <nav class="desktop-nav nav-pills" aria-label="Navigasi utama">
+          <a href="/" class="nav-pill" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Home</a>
+          <a href="/events" class="nav-pill" {% if request.url.path.startswith('/events') %}aria-current="page"{% endif %}>Daftar Event</a>
+          <a href="/leaderboard" class="nav-pill" {% if request.url.path.startswith('/leaderboard') %}aria-current="page"{% endif %}>Peringkat</a>
+          <a href="/support" class="nav-pill" {% if request.url.path == '/support' %}aria-current="page"{% endif %}>Bantuan</a>
+        </nav>
     <a href="/admin/login" class="organizer-link">Masuk dashboard panitia</a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Aktifkan tema gelap">
       <svg class="theme-toggle-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

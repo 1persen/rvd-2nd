@@ -6,23 +6,106 @@
 {% endblock %}
 {% block content %}
 <div class="home-page">
-  <section class="landing-slide home-hero" data-slide="hero">
-    <div class="landing-section-inner section-visible">
-      <div class="shell home-hero-inner">
-        <div class="home-hero-copy">
-          <p class="home-hero-kicker"><span></span> RAJA VOTING DIGITAL</p>
-          <h1>Panggung untuk<br><em>setiap dukungan.</em></h1>
-          <p class="home-hero-lead">Pilih kompetisi, temukan peserta favorit, lalu dukung mereka lewat voting online yang mudah dan transparan.</p>
-          <div class="hero-actions"><a href="/events" class="button button-gold">Temukan event {{ icon('arrow') }}</a><a href="#event-unggulan" class="home-secondary-link">Lihat event unggulan</a></div>
-          <div class="home-proof-line"><span>{{ icon('shield') }} Pembayaran terverifikasi</span><span>{{ icon('trophy') }} Hasil voting terbuka</span></div>
+  <section class="landing-slide home-hero hero-content" data-slide="hero">
+        <div class="landing-section-inner section-visible">
+          <div class="shell home-hero-inner">
+            <!-- Column 1: Branding (crown, wordmark, tagline, buttons, benefits) -->
+                        <div class="branding-column home-hero-copy">
+                          <!-- Brand Identity -->
+                                                                                                      <div class="brand-identity">
+                                                                                                        <span class="brand-name">RAJA VOTING DIGITAL</span>
+                                                                                                        <span class="brand-crown-wrapper" aria-hidden="true"><span class="brand-crown-dot"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path d="M20 4L27 13L38 13L30 20L36 31L20 25L4 31L10 20L2 13L13 13L20 4Z" fill="#F2B51F"/></svg></span><span class="brand-line"></span></span>
+                                                                                                      </div>
+              
+                          <!-- Tagline -->
+                          <p class="brand-tagline">Your Partner in Digital Event Solutions.</p>
+              
+                          <!-- Headline -->
+                          <h1 class="hero-title">Tingkatkan potensi eventmu bersama <span class="highlight">RVD!</span></h1>
+                          <span class="gold-curve" aria-hidden="true"></span>
+              
+                          <!-- Description - 2 lines, 13-14px, line-height 1.5 -->
+                          <p class="hero-description">Jadi mitra kolaborasi kami dan hadirkan voting berbayar<br>serta rekapitulasi digital untuk menambah pemasukan eventmu.</p>
+              
+                          <!-- CTA Buttons - Tentang Kami kiri, Daftar Mitra kanan -->
+                          <div class="hero-actions hero-actions--inline">
+                            <a href="/support#tentang" class="button button-outlined">Tentang Kami</a>
+                            <a href="/mitra" class="button button-navy">Daftar Mitra</a>
+                          </div>
+              
+                          <!-- Benefits -->
+                          <div class="home-proof-line">
+                            <span class="benefit-item">
+                              <svg class="benefit-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="5" y="5" width="19" height="19" rx="2" stroke="currentColor" stroke-width="4"/>
+                                <rect x="11" y="11" width="7" height="7" fill="currentColor"/>
+                                <rect x="40" y="5" width="19" height="19" rx="2" stroke="currentColor" stroke-width="4"/>
+                                <rect x="46" y="11" width="7" height="7" fill="currentColor"/>
+                                <rect x="5" y="40" width="19" height="19" rx="2" stroke="currentColor" stroke-width="4"/>
+                                <rect x="11" y="46" width="7" height="7" fill="currentColor"/>
+                                <path d="M31 5V15H36V25H29V32H39V38H31V45H39V59H59V40H52V32H59V28H49V35H45V29H40" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                                <path d="M29 49H35M43 49H49M52 56V59" stroke="currentColor" stroke-width="4"/>
+                              </svg>
+                              Pembayaran QRIS
+                            </span>
+                            <span class="benefit-item">
+                              <svg class="benefit-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M32 4L55 13V29C55 43 45 54 32 61C19 54 9 43 9 29V13L32 4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                                <path d="M20 32L28 40L45 23" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                              </svg>
+                              Transaksi Terverifikasi
+                            </span>
+                            <span class="benefit-item">
+                              <svg class="benefit-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M7 55H59" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="11" y="36" width="9" height="19" rx="1" fill="currentColor"/>
+                                <rect x="28" y="25" width="9" height="30" rx="1" fill="currentColor"/>
+                                <rect x="45" y="14" width="9" height="41" rx="1" fill="currentColor"/>
+                                <path d="M8 29L24 17L34 23L54 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M43 5H54V16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                              </svg>
+                              Transparan
+                            </span>
+                          </div>
+                        </div>
+            <!-- Column 2: Hero circle -->
+            <div class="home-hero-visual">
+              <div class="hero-circle-wrap">
+                <div class="hero-circle">{% include "partials/trophy_art.html" %}</div>
+                <span class="hero-element-orbit-1"></span>
+                <span class="hero-element-orbit-2"></span>
+              </div>
+            </div>
+            <!-- Column 3: Event card (floating) — overlay style per reference -->
+                        <div class="home-hero-card">
+                          {% if event %}
+                          <a class="hero-event-card" href="{{ event.invite_path }}">
+                            {% if event.banner_url %}
+                            <img src="{{ event.banner_url }}" alt="Poster {{ event.name }}" width="1200" height="675" loading="lazy" onerror="this.style.display='none'">
+                            {% endif %}
+                            <div class="hero-event-card__overlay">
+                              <div class="hero-event-card__badge-wrap">
+                                <span class="hero-event-card__badge">
+                                  {% if event.is_voting_open %}Voting dibuka{% else %}{{ event.status }}{% endif %}
+                                </span>
+                              </div>
+                              <div class="hero-event-card__content">
+                                <h3 class="hero-event-card__title">{{ event.name }}</h3>
+                                <div class="hero-event-card__meta">
+                                  {% if event.closes_at %}
+                                  <svg class="hero-event-card__meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"></path></svg>
+                                  <span class="hero-event-card__meta-text">{{ event.closes_at_display }}</span>
+                                  {% endif %}
+                                </div>
+                                <span class="hero-event-card__cta">Lihat Detail</span>
+                              </div>
+                            </div>
+                          </a>
+                          {% endif %}
+                        </div>
+          </div>
         </div>
-        <div class="home-hero-visual">
-          {% include "partials/trophy_art.html" %}
-          {% if event %}<a class="hero-event-chip" href="{{ event.invite_path }}"><span class="hero-event-chip__status"><i></i>{{ 'Voting berlangsung' if event.is_voting_open else event.status }}</span><strong>{{ event.name }}</strong><span>Buka event {{ icon('arrow') }}</span></a>{% endif %}
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
   <nav class="home-product-nav shell" aria-label="Fitur Raja Voting Digital">
     <div class="home-product-track" role="group" aria-label="Layanan RVD">
@@ -73,13 +156,38 @@
   {% endif %}
 
   <section id="layanan-mendatang" class="shell home-how-section">
-    <div class="home-section-heading"><div><p class="eyebrow">MULAI DENGAN MUDAH</p><h2>Bagaimana voting bekerja</h2></div><p>Ikuti empat langkah dari memilih event hingga dukungan tercatat.</p></div>
-    <div class="steps-grid">
-      {% for symbol, title, description in [('users','Pilih Event','Buka event yang ingin kamu ikuti.'),('star','Pilih Tim Favoritmu','Lihat daftar peserta dan tentukan tim yang ingin di Vote.'),('qr','Tentukan Jumlah Vote','Pilih jumlah vote dan periksa total pembayaran.'),('trophy','Pembayaran','Ikuti dan selesaikan pembayaran. <b>Vote akan diproses setelah transaksi berhasil diverifikasi.</b>')] %}
-      <article class="step"><div class="step-top"><span>{{ icon(symbol) }}</span><small>0{{ loop.index }}</small></div><h3>{{ title }}</h3><p>{{ description | safe }}</p></article>
-      {% endfor %}
-    </div>
+      <div class="home-section-heading"><div><p class="eyebrow">MULAI DENGAN MUDAH</p><h2>Bagaimana voting bekerja</h2></div><p>Ikuti empat langkah dari memilih event hingga dukungan tercatat.</p></div>
+      <div class="steps-grid">
+        {% for symbol, title, description in [('users','Pilih Event','Buka event yang ingin kamu ikuti.'),('star','Pilih Tim Favoritmu','Lihat daftar peserta dan tentukan tim yang ingin di Vote.'),('qr','Tentukan Jumlah Vote','Pilih jumlah vote dan periksa total pembayaran.'),('trophy','Pembayaran','Ikuti dan selesaikan pembayaran. <b>Vote akan diproses setelah transaksi berhasil diverifikasi.</b>')] %}
+        <article class="step"><div class="step-top"><span>{{ icon(symbol) }}</span><small>0{{ loop.index }}</small></div><h3>{{ title }}</h3><p>{{ description | safe }}</p></article>
+        {% endfor %}
+      </div>
+          </section>
+
+        <section class="shell home-packages-section">
+        <div class="home-section-heading"><div><p class="eyebrow">PAKET RVD</p><h2>Pilih paket yang tepat untukmu</h2></div></div>
+        <div class="packages-grid">
+          <article class="card">
+            <div class="card-badge">Paket Dasar</div>
+            <h3 class="card-title">Fitur Dasar</h3>
+            <p class="card-desc">Untuk event kecil dengan kebutuhan voting standar.</p>
+            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
+          </article>
+          <article class="card">
+            <div class="card-badge">Paket Pro</div>
+            <h3 class="card-title">Fitur Pro</h3>
+            <p class="card-desc">Untuk event menengah dengan fitur lanjutan.</p>
+            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
+          </article>
+          <article class="card">
+            <div class="card-badge">Paket Premium</div>
+            <h3 class="card-title">Fitur Premium</h3>
+            <p class="card-desc">Untuk event besar dengan semua fitur unggulan.</p>
+            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
+          </article>
+        </div>
   </section>
 </div>
 {% endblock %}
+
 {% block scripts %}<script src="/static/js/landing.js?v={{ tailwind_css_version | default("preview", true) }}"></script>{% endblock %}
