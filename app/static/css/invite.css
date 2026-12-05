@@ -128,15 +128,15 @@
 
 .event-page .participant-body h3 {
   color: var(--event-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .event-page .participant-school {
-  color: color-mix(in srgb, var(--event-text) 75%, transparent);
-  font-size: 0.85rem;
+  color: #fff;
+  font-size: 0.5625rem;
   margin-top: 0.25rem;
 }
 

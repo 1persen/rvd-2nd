@@ -1,6 +1,7 @@
 {% extends "event_base.html" %}
 {% from "macros/public.html" import icon, podium, stage_header %}
 {% block title %}{{ event.name }} — Raja Voting Digital{% endblock %}
+{% block navbar %}{% endblock %}
 {% block head %}
 {{ super() }}
 <link rel="stylesheet" href="/static/css/invite.css?v={{ invite_css_version | default('preview', true) }}">
