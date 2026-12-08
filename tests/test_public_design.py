@@ -45,7 +45,7 @@ def request(path='/'):
                     'server': ('test', 80)})
 
 
-@pytest.mark.parametrize('name', ['landing', 'events', 'leaderboard', 'voting_closed'])
+@ pytest.mark.parametrize('name', ['landing', 'events', 'leaderboard', 'voting_closed'])
 def test_public_templates_render(name):
     event = {'id': 'event-example', 'name': 'Creative Awards', 'description': '',
              'is_voting_open': True, 'status': 'Voting dibuka', 'banner_url': None,
@@ -60,12 +60,10 @@ def test_public_templates_render(name):
     assert 'id="main-content"' in html
     if name == 'landing':
         assert 'class="public-header shell"' in html
-        assert 'home-product-track' in html
         assert 'Temukan event' in html
         assert '<h1>Platform Voting Digital</h1>' not in html
         assert 'Satu suara.' not in html
         assert 'Event yang sedang berjalan' in html
-        assert all(label in html for label in ('Voting', 'Peringkat', 'Peserta', 'Bantuan'))
         assert 'Event &amp; Peserta' not in html
 
 

@@ -105,22 +105,6 @@
         </div>
     </section>
 
-  <nav class="home-product-nav shell" aria-label="Fitur Raja Voting Digital">
-      <div class="home-product-track" role="group" aria-label="Layanan RVD">
-        <span class="home-product-indicator is-voting" aria-hidden="true"></span>
-        {% if event %}
-        <a href="{{ event.invite_path }}" class="home-product-item is-active" aria-current="page">{{ icon('trophy') }}<span>Voting</span></a>
-        <a href="/leaderboard" class="home-product-item">{{ icon('star') }}<span>Peringkat</span></a>
-        <a href="{{ event.invite_path }}?tab=peserta" class="home-product-item">{{ icon('users') }}<span>Peserta</span></a>
-        {% else %}
-        <a href="/events" class="home-product-item is-active" aria-current="page">{{ icon('trophy') }}<span>Voting</span></a>
-        <a href="/leaderboard" class="home-product-item">{{ icon('star') }}<span>Peringkat</span></a>
-        <a href="/events" class="home-product-item">{{ icon('users') }}<span>Peserta</span></a>
-        {% endif %}
-        <a href="/support" class="home-product-item">{{ icon('shield') }}<span>Bantuan</span></a>
-      </div>
-    </nav>
-
   <section id="event-unggulan" class="shell home-featured-section">
     <div class="home-section-heading"><div><p class="eyebrow">PILIH PANGGUNG BERIKUTNYA</p><h2>Event yang sedang berjalan</h2></div><a class="home-section-link" href="/events">Semua event {{ icon('arrow') }}</a></div>
     {% if event %}
