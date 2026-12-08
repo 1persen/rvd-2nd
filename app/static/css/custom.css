@@ -683,41 +683,6 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   text-overflow: unset !important;
   max-width: 100% !important;
 }
-.public-site .home-page .brand-crown-wrapper {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 12px !important;
-  height: 12px !important;
-  position: relative !important;
-  vertical-align: top !important;
-  flex-shrink: 0 !important;
-}
-.public-site .home-page .brand-crown-dot {
-  position: absolute !important;
-  top: -4px !important;
-  left: 0 !important;
-  display: block !important;
-  width: clamp(8px, 1.8vw, 10px) !important;
-  height: clamp(8px, 1.8vw, 10px) !important;
-}
-.public-site .home-page .brand-crown-dot svg {
-  width: clamp(8px, 1.8vw, 10px) !important;
-  height: clamp(8px, 1.8vw, 10px) !important;
-  fill: #F2B51F !important;
-}
-.public-site .home-page .brand-line {
-  position: absolute !important;
-  left: 2px !important;
-  top: 50% !important;
-  width: 5px !important;
-  height: 1px !important;
-  background: #F2B51F !important;
-  border-radius: 1px !important;
-  transform: translateY(-50%) !important;
-  z-index: 1 !important;
-}
-
 /* Tagline - 12px, navy, max-width 100%, white-space normal */
 .public-site .home-page .brand-tagline {
   font-family: var(--font-body, 'Inter', sans-serif) !important;
@@ -749,19 +714,6 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
 }
 .public-site .home-page .hero-title .highlight {
   color: var(--navy, #0B1D3A) !important;
-}
-
-/* Gold curve under "bersama RVD!" - curved line */
-.public-site .home-page .gold-curve {
-  display: block !important;
-  width: 120px !important;
-  height: 6px !important;
-  background: #F2B51F !important;
-  transform: rotate(-5deg) !important;
-  transform-origin: center !important;
-  margin: 8px 0 8px 0 !important;
-  position: relative !important;
-  z-index: 1 !important;
 }
 
 /* Description - 14px fixed, line-height 1.6, max-width 100% */
@@ -812,15 +764,13 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   border: none !important;
 }
 
-/* Benefits - horizontal row that wraps when container is tight.
-   360px copy column can fit 2 items per row at desktop (460+px needed total).
-   Gap minimized; items left-aligned for clean wrap rows. */
+/* Benefits - vertical stack for reliable fit in 360px copy column.
+   flex-direction: column; gap: 8px; no separators. */
 .public-site .home-page .home-proof-line {
   display: flex !important;
+  flex-direction: column !important;
   align-items: flex-start !important;
-  justify-content: flex-start !important;
-  flex-wrap: wrap !important;
-  gap: 4px !important;
+  gap: 8px !important;
   margin-top: 28px !important;
   font-size: clamp(10px, 0.8vw, 11px) !important;
   position: relative !important;
@@ -830,28 +780,10 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 4px !important;
+  gap: 6px !important;
   text-align: left !important;
-  flex: none !important;
   color: var(--navy, #0B1D3A) !important;
   font-weight: 400 !important;
-}
-.public-site .home-page .benefit-item:first-child {
-  padding-left: 0 !important;
-}
-.public-site .home-page .benefit-item + .benefit-item {
-  position: relative;
-  padding-left: 8px !important;
-}
-.public-site .home-page .benefit-item:not(:first-child)::before {
-  content: '';
-  position: absolute !important;
-  left: 0 !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 1px !important;
-  height: 12px !important;
-  background: rgba(83, 100, 126, 0.3) !important;
 }
 .public-site .home-page .benefit-icon {
   width: clamp(12px, 1vw, 14px) !important;
@@ -888,19 +820,14 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
     text-align: center !important;
   }
   .public-site .home-page .home-proof-line {
-      /* stay horizontal for benefits */
+      /* vertical stack for benefits on mobile too */
+      flex-direction: column !important;
+      gap: 8px !important;
       width: 100% !important;
-      flex-wrap: wrap !important;
-      gap: 16px !important;
-      justify-content: flex-start !important;
     }
     .public-site .home-page .benefit-item {
-      width: auto !important;
+      width: 100% !important;
       flex: none !important;
-      text-align: left !important;
-    }
-    .public-site .home-page .benefit-item:not(:first-child)::before {
-      display: none !important;
     }
 }
 

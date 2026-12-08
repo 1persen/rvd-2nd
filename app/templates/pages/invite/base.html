@@ -56,13 +56,13 @@
   </section>
 
   <nav class="event-bottom-nav" aria-label="Navigasi event">
-    <button type="button" @click="setTab('beranda')" :class="{ 'is-active': tab === 'beranda' }" :aria-current="tab === 'beranda' ? 'page' : null">{{ icon('home') }}<span>Beranda</span></button>
-    {% if theme.show_participants %}
-    <button type="button" @click="setTab('peserta')" :class="{ 'is-active': tab === 'peserta' }" :aria-current="tab === 'peserta' ? 'page' : null">{{ icon('users') }}<span>Peserta</span></button>
-    {% endif %}
-    <button type="button" @click="setTab('klasemen')" :class="{ 'is-active': tab === 'klasemen' }" :aria-current="tab === 'klasemen' ? 'page' : null">{{ icon('trophy') }}<span>Klasemen</span></button>
-    <button type="button" @click="setTab('sultan')" :class="{ 'is-active': tab === 'sultan' }" :aria-current="tab === 'sultan' ? 'page' : null">{{ icon('crown') }}<span>Sultan</span></button>
-  </nav>
+      <button type="button" @click="setTab('beranda')" :class="{ 'is-active': tab === 'beranda' }" :aria-current="tab === 'beranda' ? 'page' : null">{{ icon('home') }}<span>Home</span></button>
+      {% if theme.show_participants %}
+      <button type="button" @click="setTab('peserta')" :class="{ 'is-active': tab === 'peserta' }" :aria-current="tab === 'peserta' ? 'page' : null">{{ icon('users') }}<span>Peserta</span></button>
+      {% endif %}
+      <button type="button" @click="setTab('klasemen')" :class="{ 'is-active': tab === 'klasemen' }" :aria-current="tab === 'klasemen' ? 'page' : null">{{ icon('trophy') }}<span>Klasemen</span></button>
+      <button type="button" @click="setTab('sultan')" :class="{ 'is-active': tab === 'sultan' }" :aria-current="tab === 'sultan' ? 'page' : null">{{ icon('crown') }}<span>Sultan</span></button>
+    </nav>
   <div class="event-bottom-spacer" aria-hidden="true"></div>
 </div>
 {% endblock %}
