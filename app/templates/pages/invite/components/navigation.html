@@ -1,15 +1,14 @@
 <header class="event-header" aria-label="Header event {{ event.name }}">
   <div class="event-header-inner shell">
-    <a href="/" class="event-back" aria-label="Kembali ke Home">{{ icon('arrow') }}</a>
     <div class="event-identity">
       {% if event.banner_url %}<img class="event-banner-thumb" src="{{ event.banner_url }}" alt="Poster {{ event.name }}" loading="lazy" onerror="this.style.display='none'">{% endif %}
-      <a href="/" class="group flex items-center gap-3 text-left transition-opacity hover:opacity-90" aria-label="Kembali ke Home">
+      <div class="group flex items-center gap-3 text-left transition-opacity hover:opacity-90">
         <img class="h-12 w-auto object-contain" src="{{ assets.logo }}" alt="Logo {{ event.name }}">
         <div>
           <span class="block text-[11px] font-black uppercase tracking-[0.25em] text-[#ffd875]" x-text="event?.name || 'RAJA VOTING'"></span>
           <span class="block text-[9px] font-bold uppercase tracking-widest text-[#d8c39d]" x-text="event?.category_label || 'DIGITAL VOTING PLATFORM'"></span>
         </div>
-      </a>
+      </div>
     </div>
     <nav class="event-tabs" aria-label="Bagian event">
       <button type="button" @click="setTab('beranda')" :aria-current="tab === 'beranda' ? 'page' : null" :class="{ 'is-active': tab === 'beranda' }">{{ icon('home') }}<span>HOME</span><span x-show="tab === 'beranda'" class="tab-dot"></span></button>
@@ -29,3 +28,9 @@
     </div>
   </div>
 </header>
+<!-- Back button below navbar -->
+<div class="event-back-wrap shell">
+  <a href="/" class="event-back-link" aria-label="Kembali ke Home">
+    {{ icon('arrow') }}<span>← Kembali</span>
+  </a>
+</div>
