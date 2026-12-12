@@ -958,6 +958,106 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   box-shadow: 0 8px 20px rgba(196, 169, 102, 0.4);
 }
 
+/* Kemitraan RVD section — replaces package cards */
+.public-site .home-mitra-section {
+  background: #F8F7F3 !important;
+}
+.public-site .home-mitra-header {
+  text-align: left;
+  margin-bottom: 28px;
+}
+.public-site .home-mitra-header .eyebrow {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.public-site .home-mitra-header h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  color: #102D52;
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+.public-site .home-mitra-subtitle {
+  color: #53647E;
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 62ch;
+  margin: 0;
+}
+.public-site .home-mitra-card {
+  background: #fff;
+  border: 1px solid #e3e5e9;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  padding: 32px;
+  max-width: 620px;
+}
+.public-site .home-mitra-card h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #102D52;
+  margin: 0 0 8px;
+}
+.public-site .home-mitra-card__lead {
+  color: #53647E;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+.public-site .home-mitra-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.public-site .home-mitra-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+  color: #102D52;
+  font-weight: 500;
+}
+.public-site .home-mitra-checklist .check-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.public-site .home-mitra-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  background: #102D52;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+.public-site .home-mitra-button:hover {
+  background: #1a3d6e;
+}
+@media (max-width: 640px) {
+  .public-site .home-mitra-card {
+    padding: 24px 20px;
+    max-width: 100%;
+  }
+  .public-site .home-mitra-header h2 {
+    font-size: 1.5rem;
+  }
+}
+
 /* === WhatsApp floating button (bottom-right of page) === */
 .wa-float {
   position: fixed;
