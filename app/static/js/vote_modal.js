@@ -161,7 +161,20 @@ function voteModal() {
     get regularGifts() { return this.allEffects.filter(g => !SULTAN_CODES.includes(g.code)); },
     giftIcon(animation) { return giftIcon(animation); },
     get pricePerVote() { return Number(this.event?.price_per_vote || 0); },
-    get total() { return this.pricePerVote * (Number(this.form.qty) || 0); },
+    get votingAmount() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.voting_amount ?? (this.pricePerVote * (Number(this.form.qty) || 0));
+    },
+    get serviceFee() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.service_fee ?? Math.round(this.votingAmount * 0.007);
+    },
+    get totalAmount() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.total_amount ?? this.votingAmount + this.serviceFee;
+    },
+    // Backward compatibility: total dihitung dari votingAmount + serviceFee
+    get total() { return this.totalAmount; },
     get messageLeft() { return SUPPORT_MAX - (this.form.message || '').length; },
     get votingOpen() {
       if (!this.event?.is_voting_open) return false;
@@ -289,6 +302,9 @@ function voteModal() {
             needs_manual_review: Boolean(data.needs_manual_review),
             payment_url: data.payment_url || null,
             votes: Number(data.votes || 0),
+            voting_amount: Number(data.voting_amount || 0),
+            service_fee: Number(data.service_fee || 0),
+            total_amount: Number(data.total_amount || 0),
             supporter_name: data.supporter_name || prev?.supporter_name || this.form.name || '',
             supporter_phone: data.supporter_phone || prev?.supporter_phone || (phoneRaw ? ('08' + phoneRaw) : '') || '',
             status_token: data.status_token || (this.order?.id === data.id ? this.order.status_token : ''),

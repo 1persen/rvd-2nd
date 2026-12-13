@@ -139,9 +139,27 @@
 
       {# Footer tetap: total dan tombol selalu terlihat saat isi form di-scroll. #}
             <div class="vote-modal-footer">
-              <div class="vote-total">
+              <div class="vote-breakdown" x-show="payment || totalAmount > 0">
+                <dl class="vote-breakdown-list">
+                  <div>
+                    <dt>Biaya Voting</dt>
+                    <dd x-text="'Rp' + votingAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div>
+                    <dt>Biaya Layanan (0,70%)</dt>
+                    <dd x-text="'Rp' + serviceFee.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div class="vote-breakdown-total">
+                    <dt>Total Pembayaran</dt>
+                    <dd x-text="'Rp' + totalAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                </dl>
+                <p class="vote-hint vote-fee-note">Biaya layanan sebesar 0,70% dihitung otomatis berdasarkan total pembelian voting.</p>
+              </div>
+              {# Fallback saat belum ada payment (sebelum submit) #}
+              <div class="vote-total" x-show="!payment && totalAmount === 0">
                 <span>Total pembayaran</span>
-                <strong x-text="'Rp ' + total.toLocaleString('id-ID')"></strong>
+                <strong x-text="'Rp' + total.toLocaleString('id-ID')"></strong>
               </div>
               <p class="vote-hint">Harga per suara: Rp <span x-text="pricePerVote.toLocaleString('id-ID')"></span>. Total dihitung ulang oleh server.</p>
               {# Tombol ini hanya untuk membuat invoice; setelah tautan bayar ada,

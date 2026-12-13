@@ -257,6 +257,16 @@
 
 .vote-hint { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted, #666a70); }
 
+.vote-breakdown { display: grid; gap: 6px; }
+.vote-breakdown-list { display: grid; gap: 4px; margin: 0; padding: 0; }
+.vote-breakdown-list div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.vote-breakdown-list dt { color: var(--muted, #666a70); }
+.vote-breakdown-list dd { margin: 0; font-weight: 700; text-align: right; color: var(--ink, #172b32); }
+.vote-breakdown-total { padding-top: 4px; margin-top: 4px; border-top: 1px solid var(--line, #e4e6df); }
+.vote-breakdown-total dt { font-weight: 700; color: var(--ink, #172b32); }
+.vote-breakdown-total dd { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 800; }
+.vote-fee-note { margin: 4px 0 0; font-size: 11px; color: var(--muted, #666a70); }
+
 .vote-total {
   display: flex;
   align-items: baseline;

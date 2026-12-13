@@ -51,6 +51,9 @@ class Payment(TimestampMixin, UUIDMixin, Base):
     package_code: Mapped[str] = mapped_column(String(40), nullable=False)
     package_label: Mapped[str] = mapped_column(String(80), nullable=False)
     qty: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    voting_amount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    service_fee: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_amount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     amount: Mapped[int] = mapped_column(Integer, nullable=False)
     votes: Mapped[int] = mapped_column(Integer, nullable=False)
     vote_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
@@ -87,6 +90,9 @@ class Payment(TimestampMixin, UUIDMixin, Base):
 
     __table_args__ = (
         CheckConstraint("amount >= 0", name="ck_payment_amount_non_negative"),
+        CheckConstraint("voting_amount >= 0", name="ck_payment_voting_amount_non_negative"),
+        CheckConstraint("service_fee >= 0", name="ck_payment_service_fee_non_negative"),
+        CheckConstraint("total_amount >= 0", name="ck_payment_total_amount_non_negative"),
         CheckConstraint("votes > 0", name="ck_payment_votes_positive"),
         CheckConstraint("qty > 0", name="ck_payment_qty_positive"),
         Index("ix_payments_event_phone_status", "event_id", "supporter_phone", "status"),

@@ -69,16 +69,18 @@ async def latest_payment(data):
 
 
 def status_response(code, **overrides):
+    # qty=3, price_per_vote=1000 -> voting_amount=3000, service_fee=21, total_amount=3021
+    total_amount = 3021
     async def respond(*, merchant_order_id):
         return {'merchantOrderId': merchant_order_id, 'reference': 'test-reference',
-                'amount': '3000', 'fee': '0.00', 'statusCode': code,
+                'amount': str(total_amount), 'fee': '0.00', 'statusCode': code,
                 'statusMessage': {'00': 'SUCCESS', '01': 'PROCESS', '02': 'CANCELED'}.get(code, 'UNKNOWN'), **overrides}
     return respond
 
 
 def callback(payment):
     data = {'merchantCode': settings.DUITKU_MERCHANT_CODE, 'merchantOrderId': payment['id'],
-            'amount': str(payment['amount']), 'reference': 'test-reference', 'resultCode': '00'}
+            'amount': str(payment['total_amount']), 'reference': 'test-reference', 'resultCode': '00'}
     data['signature'] = hmac.new(settings.DUITKU_API_KEY.encode(),
         (data['merchantCode'] + data['amount'] + data['merchantOrderId']).encode(), hashlib.sha256).hexdigest()
     return data
@@ -243,7 +245,8 @@ async def test_callback_can_arrive_before_inquiry_returns(async_client, test_dat
         async with async_session() as other:
             saved = await payment_repo.get_by_duitku_merchant_order_id(other, order_id)
             assert saved is not None, 'Invoice must be committed before contacting provider'
-        delivered = await async_client.post('/api/v1/payments/duitku/callback', data=callback({'id': order_id, 'amount': 3000}))
+        # Use the actual saved payment (which has total_amount) for the callback
+        delivered = await async_client.post('/api/v1/payments/duitku/callback', data=callback({'id': saved.id, 'total_amount': saved.total_amount}))
         assert delivered.status_code == 200, delivered.text
         return {'statusCode': '00', 'reference': 'test-reference',
                 'paymentUrl': 'https://sandbox.duitku.com/checkout/test', 'qrString': 'test-qr'}
