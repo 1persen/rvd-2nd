@@ -501,9 +501,9 @@ async def create_payment(
                         "_fallback_attempted": "SA",
                     }
                     await session.commit()
+                    # Pesan generik: frontend tidak boleh tahu soal multi-channel.
                     raise PaymentError(
-                        "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                        "QRIS, ShopeePay, atau DANA."
+                        "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
                     ) from exc2
                 except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc2:
                     logger.warning(
@@ -536,8 +536,7 @@ async def create_payment(
                 }
                 await session.commit()
                 raise PaymentError(
-                    "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                    "QRIS, ShopeePay, atau DANA."
+                    "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
                 ) from exc
 
         except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc:
@@ -575,8 +574,7 @@ async def create_payment(
             }
             await session.commit()
             raise PaymentError(
-                "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                "QRIS, ShopeePay, atau DANA."
+                "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
             )
         reference = result.get("reference") if isinstance(result, dict) else None
         payment_url = result.get("paymentUrl") if isinstance(result, dict) else None
