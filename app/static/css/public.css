@@ -905,7 +905,45 @@ html.dark .public-site .support-contact-value[href]:hover { color:#f0dcb4; }
 .public-site .support-contact-guidance p { color:var(--muted); font-size:12px; line-height:1.8; margin-top:8px; }
 .public-site .support-contact-guidance p:last-child { color:var(--ink); }
 .public-site .support-closing { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-block:25px; border-top:1px solid var(--line); }
-.public-site .support-closing p { max-width:760px; color:var(--muted); font-size:12px; line-height:1.8; }
+
+/* ===== Support page unified typography (one concept) ===== */
+.public-site .support-page .support-about-content p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.public-site .support-page .support-section-lead,
+.public-site .support-page .support-refund-lead,
+.public-site .support-page .support-terms-note,
+.public-site .support-page .support-contact-guidance p,
+.public-site .support-page .support-closing p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.public-site .support-page .support-contact-guidance p:last-child {
+  color: var(--ink);
+}
+.public-site .support-page .support-contact-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.public-site .support-page .support-terms-sub,
+.public-site .support-page .support-faq-group,
+.public-site .support-page .support-contact-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #102D52;
+}
+.public-site .support-page .support-info-card__text {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.public-site .support-closing p { max-width:760px; color:var(--muted); font-size:14px; line-height:1.8; }
 .public-site .support-closing .text-link { flex:none; }
 .public-site .support-page { padding-block: 48px 64px; }
 .public-site .support-hero { padding-block: 24px 40px; }

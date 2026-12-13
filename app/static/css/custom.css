@@ -987,7 +987,7 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   font-size: 1rem;
   line-height: 1.7;
   max-width: 62ch;
-  margin: 0;
+  margin: 0 auto;
 }
 .public-site .home-mitra-card {
   background: #fff;
@@ -996,6 +996,7 @@ html.dark .public-site .public-header .desktop-nav a.nav-pill.is-active {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   padding: 32px;
   max-width: 620px;
+  margin-inline: auto;
 }
 .public-site .home-mitra-card h3 {
   font-family: "Plus Jakarta Sans", sans-serif;
