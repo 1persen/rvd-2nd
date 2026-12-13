@@ -135,18 +135,16 @@
               </div>
             </label>
 
-      </div>
-
       {# Footer tetap: total dan tombol selalu terlihat saat isi form di-scroll. #}
             <div class="vote-modal-footer">
-              <div class="vote-breakdown" x-show="payment || totalAmount > 0">
+              <div class="vote-breakdown" x-show="payment || (totalAmount > 0 && (form.name || form.email || form.phone))">
                 <dl class="vote-breakdown-list">
                   <div>
                     <dt>Biaya Voting</dt>
                     <dd x-text="'Rp' + votingAmount.toLocaleString('id-ID')"></dd>
                   </div>
                   <div>
-                    <dt>Biaya Layanan (0,70%)</dt>
+                    <dt>Biaya Layanan</dt>
                     <dd x-text="'Rp' + serviceFee.toLocaleString('id-ID')"></dd>
                   </div>
                   <div class="vote-breakdown-total">
@@ -154,10 +152,10 @@
                     <dd x-text="'Rp' + totalAmount.toLocaleString('id-ID')"></dd>
                   </div>
                 </dl>
-                <p class="vote-hint vote-fee-note">Biaya layanan sebesar 0,70% dihitung otomatis berdasarkan total pembelian voting.</p>
+                <p class="vote-fee-note" x-show="!payment && totalAmount > 0">Biaya layanan dihitung otomatis berdasarkan total pembelian voting.</p>
               </div>
               {# Fallback saat belum ada payment (sebelum submit) #}
-              <div class="vote-total" x-show="!payment && totalAmount === 0">
+              <div class="vote-total" x-show="!payment && totalAmount === 0 && (form.name || form.email || form.phone)">
                 <span>Total pembayaran</span>
                 <strong x-text="'Rp' + total.toLocaleString('id-ID')"></strong>
               </div>
