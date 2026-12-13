@@ -223,7 +223,14 @@ function voteModal() {
             effect_code: f.effect || null,
           }),
         });
-        const body = await res.json();
+        let body = null;
+        try {
+          body = await res.json();
+        } catch {
+          // Respons non-JSON (mis. 'Internal Server Error' plain-text dari platform
+          // deploy): jangan tampilkan pesan SyntaxError teknis ke pendukung.
+          throw new Error('Pembayaran belum dapat dibuat. Silakan coba lagi beberapa saat.');
+        }
         if (!res.ok || !body.success) {
           // Guard backend menolak tagihan kedua: pesanan lama tetap dipegang.
           throw new Error(body.message || 'Pembayaran belum dapat dibuat. Silakan coba lagi.');

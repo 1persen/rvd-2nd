@@ -92,6 +92,19 @@ test('checkout requires a valid payer email before confirmation', () => {
   }
 });
 
+test('non-JSON server error shows friendly message, not a SyntaxError', async () => {
+  // Platform deploy (mis. Vercel) membalas 500 plain-text saat error server:
+  // res.json() gagal parse dan tidak boleh bocor sebagai 'Unexpected token ...'.
+  const { fetch } = recordingFetch(async () => ({ ok: false, status: 500, json: async () => { throw new SyntaxError('Unexpected token \'I\', "Internal S"... is not valid JSON'); } }));
+  const { form } = checkout({ fetch });
+  form.form.qty = 1;
+  await form.createInvoice();
+  assert.equal(form.payment, null);
+  assert.equal(form.error, 'Pembayaran belum dapat dibuat. Silakan coba lagi beberapa saat.');
+  assert.equal(form.isLoading, false);
+  assert.equal(form.error.includes('Unexpected token'), false);
+});
+
 test('invoice rejection leaves the confirmation available for retry', async () => {
   const { fetch } = recordingFetch(async () => ({ ok: false, json: async () => ({ success: false, message: 'Service unavailable' }) }));
   const { form } = checkout({ fetch });
