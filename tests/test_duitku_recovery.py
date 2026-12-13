@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import time
 import uuid
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, DEFAULT
 
 from datetime import datetime, timedelta, timezone
 
@@ -168,18 +168,42 @@ async def test_creating_state_blocks_new_invoice(async_client, test_data, db_ses
 
 @pytest.mark.asyncio
 async def test_rejected_invoice_releases_key_and_allows_retry(async_client, test_data, db_session, provider_ok):
+    """NQ dan SA sama-sama ditolak → gagal, kunci lepas, retry bisa sukses lagi."""
     inquiry, _ = provider_ok
-    inquiry.side_effect = [duitku_service.DuitkuRejected('Payment method is inactive', '01')]
+    inquiry.side_effect = [
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+    ]
     rejected = await async_client.post('/api/v1/payments', json=body(test_data))
     assert rejected.status_code == 400, rejected.text
     failed = await latest_payment(test_data)
     assert failed.status == PaymentStatus.FAILED
     assert failed.idempotency_key is None
+    # NQ ditolak lalu otomatis coba SA → dua panggilan untuk satu request.
+    assert inquiry.await_count == 2
 
     inquiry.side_effect = None
     retry = await async_client.post('/api/v1/payments', json=body(test_data))
     assert retry.status_code == 200, retry.text
+    assert inquiry.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_nq_rejected_falls_back_to_sa(async_client, test_data, db_session, provider_ok):
+    """NQ ditolak → backend otomatis coba SA → invoice tetap berhasil dibuat."""
+    inquiry, _ = provider_ok
+    inquiry.side_effect = [
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        DEFAULT,  # fallback SA → pakai return_value sukses dari fixture
+    ]
+    response = await async_client.post('/api/v1/payments', json=body(test_data))
+    assert response.status_code == 200, response.text
+    data = response.json()['data']
+    assert data['status'] == 'PENDING'
+    assert data['payment_url']
     assert inquiry.await_count == 2
+    stored = await latest_payment(test_data)
+    assert stored.duitku_payment_method == 'SA'
 
 
 @pytest.mark.asyncio

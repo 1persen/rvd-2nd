@@ -31,9 +31,7 @@ function voteModal() {
     open: false,
     event: null,
     team: null,
-    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: '' },
-    methods: [],
-    methodsLoaded: false,
+    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: 'NQ' },
     payment: null,
     // Sumber kebenaran panel status. `payment` hanya respons pembuatan invoice.
     // order: { id, status, inquiry_state, needs_manual_review, payment_url, votes, token }
@@ -63,13 +61,6 @@ function voteModal() {
             }
           };
           document.addEventListener('visibilitychange', this._visibilityHandler);
-          // Metode tidak boleh berganti selama pesanan lama belum pasti: kunci
-          // idempotensi harus tetap agar retry tidak membuat tagihan kedua.
-          this.$watch('form.method', () => {
-            if (this.orderUnresolved) return;
-            this.idempotencyKey = '';
-            this.payment = null;
-          });
           // Setiap perubahan isi pesanan adalah invoice berbeda: kunci idempotensi
           // harus dibuat ulang agar retry tidak mengembalikan invoice lama.
           for (const field of ['qty', 'effect', 'message', 'name', 'phone']) {
@@ -93,7 +84,7 @@ function voteModal() {
               if (!changedTarget) this.restoreOrder();
               this.open = true;
               document.body.style.overflow = 'hidden';
-              this.loadMethods();
+              this.form.method = 'NQ'; // Hardcode QRIS; backend handles NQ→SA fallback transparently
               // Setelah restore (kalau ada), cek status backend SEBELUM mengunci form.
               // Bila status non-PENDING → forgetOrder() + biarkan form tampil.
               if (this.order) {
@@ -139,21 +130,6 @@ function voteModal() {
           if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
         },
 
-    async loadMethods() {
-      if (this.methodsLoaded) return;
-      try {
-        const res = await fetch('/api/v1/payments/methods');
-        const body = await res.json();
-        this.methods = res.ok && body.success ? body.data : [];
-        if (this.methods.length && !this.methods.some(m => m.code === this.form.method)) {
-          this.form.method = this.methods[0].code;
-        }
-      } catch (_) {
-        this.methods = [];
-      } finally {
-        this.methodsLoaded = true;
-      }
-    },
 
     get allEffects() { return this.event?.vote_effects || []; },
     // Kategori Sultan: paket tier tertinggi, ditampilkan terpisah.

@@ -56,16 +56,6 @@ async def create_payment(
     return ok(data, "Invoice pembayaran sudah dibuat")
 
 
-@router.get("/payments/methods")
-async def list_payment_methods():
-    """Pilihan metode pembayaran untuk modal: QRIS, ShopeePay, DANA.
-
-    Daftar tetap (tanpa inquiry ke Duitku). Kode dipilih pelanggan dan dikirim
-    apa adanya saat membuat invoice.
-    """
-    return ok(payment_service.public_payment_methods())
-
-
 @router.get("/payments/{payment_id}/status")
 async def payment_status(
     payment_id: str,

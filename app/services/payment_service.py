@@ -201,15 +201,6 @@ def _build_snapshot(
     }
 
 
-def public_payment_methods() -> list[dict]:
-    """Pilihan metode untuk modal: daftar tetap, tanpa inquiry ke Duitku.
-
-    Kode dikirim ke Duitku sebagai `paymentMethod` saat invoice dibuat. Biaya
-    admin (jika ada) ditentukan Duitku di halaman pembayarannya, bukan di sini.
-    """
-    return [{"code": m["code"], "name": m["label"]} for m in PAYMENT_METHODS]
-
-
 def resolve_payment_method(code: str | None) -> str:
     """Kode metode dari frontend; kosong berarti QRIS."""
     if not code:
@@ -458,19 +449,96 @@ async def create_payment(
                 raise PaymentError(
                     "Pembayaran ini sudah diproses. Periksa status pesanan."
                 ) from exc
-            payment.status = PaymentStatus.FAILED
-            payment.idempotency_key = None
-            payment.duitku_payload = {
-                **(payment.duitku_payload or {}),
-                "_inquiry_state": "rejected",
-                "_last_error": (exc.reason or "rejected")[:200],
-                "_last_status_code": exc.status_code,
-            }
-            await session.commit()
-            raise PaymentError(
-                "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                "QRIS, ShopeePay, atau DANA."
-            ) from exc
+
+            # Auto-fallback: jika NQ ditolak, coba SA (ShopeePay) secara transparan.
+            # Frontend/CS tidak perlu tahu; method di invoice bisa beda dari request.
+            if payment.duitku_payment_method == "NQ":
+                logger.info("NQ rejected for %s, attempting auto-fallback to SA", payment.id)
+                payment.duitku_payload = {
+                    **(payment.duitku_payload or {}),
+                    "_inquiry_state": "rejected",
+                    "_last_error": (exc.reason or "rejected")[:200],
+                    "_last_status_code": exc.status_code,
+                    "_fallback_attempted": "SA",
+                }
+                payment.duitku_payment_method = "SA"
+                await session.commit()
+                try:
+                    result = await duitku_service.create_transaction(
+                        merchant_order_id=payment.id,
+                        payment_amount=payment.total_amount,
+                        payment_method="SA",
+                        product_details=f"Voting {team.name} - {payment.votes} vote(s)",
+                        email=payload.supporter_email,
+                        customer_va_name=payload.supporter_name,
+                        callback_url=f"{settings.APP_BASE_URL}/api/v1/payments/duitku/callback",
+                        return_url=(
+                            f"{settings.APP_BASE_URL}/events/{event.id}/vote/{team.id}"
+                            f"?payment={payment.id}&t={status_token(payment.id)}"
+                        ),
+                        phone_number=payload.supporter_phone,
+                        expiry_period=INVOICE_TTL_MINUTES,
+                    )
+                    # SA succeeded - continue to process result below
+                except duitku_service.DuitkuRejected as exc2:
+                    logger.warning(
+                        "SA fallback also rejected for payment %s (status=%s, reason=%s)",
+                        payment.id, exc2.status_code, exc2.reason[:200],
+                    )
+                    payment = await payment_repo.get_payment(session, payment.id, for_update=True)
+                    if payment.status != PaymentStatus.PENDING:
+                        await session.rollback()
+                        raise PaymentError(
+                            "Pembayaran ini sudah diproses. Periksa status pesanan."
+                        ) from exc2
+                    payment.status = PaymentStatus.FAILED
+                    payment.idempotency_key = None
+                    payment.duitku_payload = {
+                        **(payment.duitku_payload or {}),
+                        "_inquiry_state": "rejected",
+                        "_last_error": (exc2.reason or "rejected")[:200],
+                        "_last_status_code": exc2.status_code,
+                        "_fallback_attempted": "SA",
+                    }
+                    await session.commit()
+                    raise PaymentError(
+                        "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
+                        "QRIS, ShopeePay, atau DANA."
+                    ) from exc2
+                except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc2:
+                    logger.warning(
+                        "SA fallback uncertain for payment %s (kind=%s)",
+                        payment.id, getattr(exc2, "kind", type(exc2).__name__),
+                    )
+                    payment = await payment_repo.get_payment(session, payment.id, for_update=True)
+                    if payment.status != PaymentStatus.PENDING:
+                        await session.rollback()
+                        return payment
+                    payment.duitku_payload = {
+                        **(payment.duitku_payload or {}),
+                        "_inquiry_state": "unknown",
+                        "_last_error": getattr(exc2, "kind", type(exc2).__name__),
+                        "_attempts": 0,
+                        "_next_check_at": time.time() + 60,
+                        "_fallback_attempted": "SA",
+                    }
+                    await session.commit()
+                    return payment
+            else:
+                # Non-NQ method rejected, or fallback already attempted
+                payment.status = PaymentStatus.FAILED
+                payment.idempotency_key = None
+                payment.duitku_payload = {
+                    **(payment.duitku_payload or {}),
+                    "_inquiry_state": "rejected",
+                    "_last_error": (exc.reason or "rejected")[:200],
+                    "_last_status_code": exc.status_code,
+                }
+                await session.commit()
+                raise PaymentError(
+                    "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
+                    "QRIS, ShopeePay, atau DANA."
+                ) from exc
 
         except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc:
             logger.warning(

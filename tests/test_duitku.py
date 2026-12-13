@@ -69,7 +69,7 @@ async def test_gateway_timeout_keeps_invoice_unresolved(async_client, test_data,
 
 def callback(payment, **overrides):
     payload = {'merchantCode': settings.DUITKU_MERCHANT_CODE,
-               'merchantOrderId': payment['id'], 'amount': str(payment['amount']),
+               'merchantOrderId': payment['id'], 'amount': str(payment['total_amount']),
                'resultCode': '00', 'reference': 'test-reference'}
     payload.update(overrides)
     message = payload['merchantCode'] + payload['amount'] + payload['merchantOrderId']
@@ -100,15 +100,6 @@ async def test_chosen_payment_method_is_sent_to_inquiry(async_client, test_data,
 async def test_unknown_payment_method_is_rejected_before_inquiry(async_client, test_data, duitku):
     response = await invoice(async_client, test_data, payment_method='XX')
     assert response.status_code == 400, response.text
-    duitku.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_method_list_is_static_without_provider_call(async_client, test_data, duitku):
-    response = await async_client.get('/api/v1/payments/methods')
-    assert response.status_code == 200, response.text
-    methods = {m['code']: m['name'] for m in response.json()['data']}
-    assert methods == {'NQ': 'QRIS', 'SA': 'ShopeePay', 'DA': 'DANA'}
     duitku.assert_not_awaited()
 
 
@@ -545,7 +536,7 @@ async def test_callback_for_unknown_order_is_stored_not_404(async_client, test_d
     _save_inbox(monkeypatch, store)
     # ID unik per run: database test tidak dibersihkan antar eksekusi.
     order_id = f'pay-unknown-{uuid.uuid4().hex[:12]}'
-    payload = callback({'id': order_id, 'amount': 15000})
+    payload = callback({'id': order_id, 'amount': 15000, 'total_amount': 15000})
     response = await async_client.post('/api/v1/payments/duitku/callback', data=payload)
     assert response.status_code == 200, response.text
     body = response.json()
@@ -615,7 +606,7 @@ async def test_callback_success_after_timeout_settles_once(async_client, test_da
     payment = (await payment_repo.list_payments(db_session, event_id=test_data['event'].id, limit=1))[0]
     assert payment.duitku_payload['_inquiry_state'] == 'unknown'
 
-    payload = callback({'id': payment.id, 'amount': payment.amount}, reference='reconciled-reference')
+    payload = callback({'id': payment.id, 'amount': payment.amount, 'total_amount': payment.total_amount}, reference='reconciled-reference')
     with patch.object(payment_service, 'reconcile_duitku_payment', reconcile):
         payment.duitku_reference = None
         await db_session.flush()

@@ -930,13 +930,33 @@ html.dark .public-site .support-contact-value[href]:hover { color:#f0dcb4; }
   line-height: 1.7;
   color: var(--muted);
 }
+/* Unify support headings to ink; use navy/gold only for structural decoration */
 .public-site .support-page .support-terms-sub,
 .public-site .support-page .support-faq-group,
-.public-site .support-page .support-contact-title {
+.public-site .support-page .support-contact-title,
+.public-site .support-page .section-heading h2 {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -.01em;
-  color: #102D52;
+  color: var(--ink);
+}
+
+/* FAQ heading override (cleaner cascade) */
+.public-site .support-page .support-faq-block .support-faq-group {
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Refund steps: unify to body text */
+.public-site .support-page ol.support-refund-steps li {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+/* Eyebrow: adaptative color */
+.public-site .support-page .eyebrow {
+  color: var(--muted);
 }
 .public-site .support-page .support-info-card__text {
   font-size: 14px;
