@@ -31,7 +31,7 @@ function voteModal() {
     open: false,
     event: null,
     team: null,
-    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: 'NQ' },
+    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: 'SP' },
     payment: null,
     // Sumber kebenaran panel status. `payment` hanya respons pembuatan invoice.
     // order: { id, status, inquiry_state, needs_manual_review, payment_url, votes, token }
@@ -84,7 +84,7 @@ function voteModal() {
               if (!changedTarget) this.restoreOrder();
               this.open = true;
               document.body.style.overflow = 'hidden';
-              this.form.method = 'NQ'; // Hardcode QRIS; backend handles NQ→SA fallback transparently
+              this.form.method = 'SP'; // Hardcode QRIS; backend handles SP→SQ→NQ fallback transparently
               // Setelah restore (kalau ada), cek status backend SEBELUM mengunci form.
               // Bila status non-PENDING → forgetOrder() + biarkan form tampil.
               if (this.order) {

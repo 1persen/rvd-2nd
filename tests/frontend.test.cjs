@@ -41,7 +41,7 @@ function checkout(globals = {}) {
   form.$nextTick = (fn) => fn();
   form.$watch = () => {};
   form.show({ team: { id: 'team', name: 'Tim Uji' }, event: { id: 'event', name: 'Event Uji', is_voting_open: true, price_per_vote: 1000 } });
-  Object.assign(form.form, { name: 'Preview supporter', phone: '81234567890', email: 'sandbox-test@example.com', method: 'NQ' });
+  Object.assign(form.form, { name: 'Preview supporter', phone: '81234567890', email: 'sandbox-test@example.com', method: 'SP' });
   return { form, context };
 }
 
@@ -176,10 +176,10 @@ test('invoice sends the chosen method, gift-free qty and public fields only', as
   const { fetch, invoices } = recordingFetch(async () => ({ ok: true, json: async () => ({ success: true, data: { id: 'p', status: 'PENDING', payment_url: 'https://sandbox.duitku.com/x' } }) }));
   const { form } = checkout({ fetch });
   form.form.qty = 3;
-  form.form.method = 'DA';
+  form.form.method = 'SQ';
   await form.createInvoice();
   const body = JSON.parse(invoices()[0].options.body);
-  assert.equal(body.payment_method, 'DA');
+  assert.equal(body.payment_method, 'SQ');
   assert.equal(body.qty, 3);
   assert.equal(body.effect_code, null);
   assert.equal(body.supporter_email, 'sandbox-test@example.com');
@@ -226,16 +226,16 @@ test('checkout does not reset idempotency key while unresolved', async () => {
   // Template menonaktifkan tombol metode saat formLocked; helper mencerminkan itu.
   const changeMethod = (code) => { if (!form.formLocked) form.form.method = code; };  form.init();
   form.show({ team: { id: 'team', name: 'Tim Uji' }, event: { id: 'event', name: 'Event Uji', is_voting_open: true, price_per_vote: 1000 } });
-  Object.assign(form.form, { name: 'Preview supporter', phone: '81234567890', email: 'sandbox-test@example.com', method: 'NQ' });
+  Object.assign(form.form, { name: 'Preview supporter', phone: '81234567890', email: 'sandbox-test@example.com', method: 'SP' });
   form.form.qty = 1;
   await form.createInvoice();
   const key = form.idempotencyKey;
   assert.ok(key);
   assert.equal(form.orderUnresolved, true);
   // Pengguna mencoba metode lain: pilihan metode dikembalikan, kunci tetap.
-  changeMethod('DA');
+  changeMethod('SQ');
   onMethodChange();
-  assert.equal(form.form.method, 'NQ');
+  assert.equal(form.form.method, 'SP');
   assert.equal(form.idempotencyKey, key);
 });
 

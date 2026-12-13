@@ -86,14 +86,14 @@ async def test_checkout_uses_duitku_without_midtrans_key(async_client, test_data
     assert not data['is_mock']
     assert data['payment_url'] == duitku.return_value['paymentUrl']
     assert data['qr_string'] == 'test-qr'
-    assert duitku.call_args.kwargs['payment_method'] == 'NQ'
+    assert duitku.call_args.kwargs['payment_method'] == 'SP'
 
 
 @pytest.mark.asyncio
 async def test_chosen_payment_method_is_sent_to_inquiry(async_client, test_data, duitku):
-    response = await invoice(async_client, test_data, payment_method='SA')
+    response = await invoice(async_client, test_data, payment_method='SQ')
     assert response.status_code == 200, response.text
-    assert duitku.call_args.kwargs['payment_method'] == 'SA'
+    assert duitku.call_args.kwargs['payment_method'] == 'SQ'
 
 
 @pytest.mark.asyncio
@@ -180,10 +180,10 @@ async def test_rejected_inquiry_fails_and_method_can_switch(async_client, test_d
     duitku.return_value = {'statusCode': '00', 'reference': 'retry',
                            'paymentUrl': 'https://passport.duitku.com/checkout/test',
                            'qrString': 'test-qr'}
-    retry = await invoice(async_client, test_data, payment_method='DA',
+    retry = await invoice(async_client, test_data, payment_method='NQ',
                           idempotency_key=test_data['event'].id)
     assert retry.status_code == 200, retry.text
-    assert duitku.call_args.kwargs['payment_method'] == 'DA'
+    assert duitku.call_args.kwargs['payment_method'] == 'NQ'
 
 
 @pytest.mark.asyncio

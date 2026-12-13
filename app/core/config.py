@@ -10,11 +10,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Metode Duitku yang ditawarkan. Kode dikirim apa adanya sebagai
 # `paymentMethod` saat inquiry; Duitku yang menentukan penyedia di halaman
 # pembayarannya. Tidak ada setting env: daftar ini satu-satunya sumber.
-#   NQ = QRIS, SA = ShopeePay, DA = DANA.
+#   Semua kode QRIS (docs.duitku.com): SP = ShopeePay QRIS, SQ = Nusapay
+#   QRIS, NQ = Nobu QRIS. SA (ShopeePay Apps) dan DA (DANA) sengaja tidak
+#   masuk daftar: belum diaktifkan di dashboard Duitku production.
 PAYMENT_METHODS = (
+    {"code": "SP", "label": "QRIS"},
+    {"code": "SQ", "label": "QRIS"},
     {"code": "NQ", "label": "QRIS"},
-    {"code": "SA", "label": "ShopeePay"},
-    {"code": "DA", "label": "DANA"},
 )
 PAYMENT_METHOD_CODES = tuple(m["code"] for m in PAYMENT_METHODS)
 PAYMENT_METHOD_LABELS = {m["code"]: m["label"] for m in PAYMENT_METHODS}

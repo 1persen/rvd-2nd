@@ -206,7 +206,8 @@ def resolve_payment_method(code: str | None) -> str:
     if not code:
         return PAYMENT_METHODS[0]["code"]
     if code not in PAYMENT_METHOD_CODES:
-        raise PaymentError("Metode pembayaran tidak dikenal. Pilih QRIS, ShopeePay, atau DANA.")
+        # Pesan generik: frontend tidak boleh tahu daftar channel di Duitku.
+        raise PaymentError("Metode pembayaran tidak dikenal.")
     return code
 
 
@@ -450,24 +451,33 @@ async def create_payment(
                     "Pembayaran ini sudah diproses. Periksa status pesanan."
                 ) from exc
 
-            # Auto-fallback: jika NQ ditolak, coba SA (ShopeePay) secara transparan.
-            # Frontend/CS tidak perlu tahu; method di invoice bisa beda dari request.
-            if payment.duitku_payment_method == "NQ":
-                logger.info("NQ rejected for %s, attempting auto-fallback to SA", payment.id)
+            # Auto-fallback transparan antar channel QRIS yang terdaftar
+            # (SP → SQ → NQ). Frontend/CS tidak perlu tahu; method di invoice
+            # bisa beda dari yang direquest.
+            rejected = exc
+            last_fallback: str | None = None
+            for fb_method in PAYMENT_METHOD_CODES[1:]:
+                if payment.duitku_payment_method == fb_method:
+                    continue
+                logger.info(
+                    "%s rejected for %s, attempting auto-fallback to %s",
+                    payment.duitku_payment_method, payment.id, fb_method,
+                )
+                last_fallback = fb_method
                 payment.duitku_payload = {
                     **(payment.duitku_payload or {}),
                     "_inquiry_state": "rejected",
-                    "_last_error": (exc.reason or "rejected")[:200],
-                    "_last_status_code": exc.status_code,
-                    "_fallback_attempted": "SA",
+                    "_last_error": (rejected.reason or "rejected")[:200],
+                    "_last_status_code": rejected.status_code,
+                    "_fallback_attempted": fb_method,
                 }
-                payment.duitku_payment_method = "SA"
+                payment.duitku_payment_method = fb_method
                 await session.commit()
                 try:
                     result = await duitku_service.create_transaction(
                         merchant_order_id=payment.id,
                         payment_amount=payment.total_amount,
-                        payment_method="SA",
+                        payment_method=fb_method,
                         product_details=f"Voting {team.name} - {payment.votes} vote(s)",
                         email=payload.supporter_email,
                         customer_va_name=payload.supporter_name,
@@ -479,36 +489,26 @@ async def create_payment(
                         phone_number=payload.supporter_phone,
                         expiry_period=INVOICE_TTL_MINUTES,
                     )
-                    # SA succeeded - continue to process result below
-                except duitku_service.DuitkuRejected as exc2:
+                    # Fallback succeeded - continue to process result below
+                    break
+                except duitku_service.DuitkuRejected as exc_fb:
+                    rejected = exc_fb
                     logger.warning(
-                        "SA fallback also rejected for payment %s (status=%s, reason=%s)",
-                        payment.id, exc2.status_code, exc2.reason[:200],
+                        "%s fallback also rejected for payment %s (status=%s, reason=%s)",
+                        fb_method, payment.id, exc_fb.status_code, exc_fb.reason[:200],
                     )
                     payment = await payment_repo.get_payment(session, payment.id, for_update=True)
                     if payment.status != PaymentStatus.PENDING:
+                        # Callback sudah menang duluan. Jangan menurunkan status (D11).
                         await session.rollback()
                         raise PaymentError(
                             "Pembayaran ini sudah diproses. Periksa status pesanan."
-                        ) from exc2
-                    payment.status = PaymentStatus.FAILED
-                    payment.idempotency_key = None
-                    payment.duitku_payload = {
-                        **(payment.duitku_payload or {}),
-                        "_inquiry_state": "rejected",
-                        "_last_error": (exc2.reason or "rejected")[:200],
-                        "_last_status_code": exc2.status_code,
-                        "_fallback_attempted": "SA",
-                    }
-                    await session.commit()
-                    # Pesan generik: frontend tidak boleh tahu soal multi-channel.
-                    raise PaymentError(
-                        "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
-                    ) from exc2
-                except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc2:
+                        ) from exc_fb
+                    continue
+                except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc_fb:
                     logger.warning(
-                        "SA fallback uncertain for payment %s (kind=%s)",
-                        payment.id, getattr(exc2, "kind", type(exc2).__name__),
+                        "%s fallback uncertain for payment %s (kind=%s)",
+                        fb_method, payment.id, getattr(exc_fb, "kind", type(exc_fb).__name__),
                     )
                     payment = await payment_repo.get_payment(session, payment.id, for_update=True)
                     if payment.status != PaymentStatus.PENDING:
@@ -517,27 +517,32 @@ async def create_payment(
                     payment.duitku_payload = {
                         **(payment.duitku_payload or {}),
                         "_inquiry_state": "unknown",
-                        "_last_error": getattr(exc2, "kind", type(exc2).__name__),
+                        "_last_error": getattr(exc_fb, "kind", type(exc_fb).__name__),
                         "_attempts": 0,
                         "_next_check_at": time.time() + 60,
-                        "_fallback_attempted": "SA",
+                        "_fallback_attempted": fb_method,
                     }
                     await session.commit()
                     return payment
             else:
-                # Non-NQ method rejected, or fallback already attempted
+                # Semua channel ditolak: gagal final, kunci idempotensi dilepas
+                # agar user bisa mencoba lagi dengan invoice baru.
                 payment.status = PaymentStatus.FAILED
                 payment.idempotency_key = None
-                payment.duitku_payload = {
+                final_payload = {
                     **(payment.duitku_payload or {}),
                     "_inquiry_state": "rejected",
-                    "_last_error": (exc.reason or "rejected")[:200],
-                    "_last_status_code": exc.status_code,
+                    "_last_error": (rejected.reason or "rejected")[:200],
+                    "_last_status_code": rejected.status_code,
                 }
+                if last_fallback:
+                    final_payload["_fallback_attempted"] = last_fallback
+                payment.duitku_payload = final_payload
                 await session.commit()
+                # Pesan generik: frontend tidak boleh tahu soal multi-channel.
                 raise PaymentError(
                     "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
-                ) from exc
+                ) from rejected
 
         except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc:
             logger.warning(

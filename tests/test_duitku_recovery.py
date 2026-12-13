@@ -168,9 +168,10 @@ async def test_creating_state_blocks_new_invoice(async_client, test_data, db_ses
 
 @pytest.mark.asyncio
 async def test_rejected_invoice_releases_key_and_allows_retry(async_client, test_data, db_session, provider_ok):
-    """NQ dan SA sama-sama ditolak → gagal, kunci lepas, retry bisa sukses lagi."""
+    """SP, SQ, dan NQ semua ditolak → gagal, kunci lepas, retry bisa sukses lagi."""
     inquiry, _ = provider_ok
     inquiry.side_effect = [
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
         duitku_service.DuitkuRejected('Payment method is inactive', '01'),
         duitku_service.DuitkuRejected('Payment method is inactive', '01'),
     ]
@@ -179,22 +180,23 @@ async def test_rejected_invoice_releases_key_and_allows_retry(async_client, test
     failed = await latest_payment(test_data)
     assert failed.status == PaymentStatus.FAILED
     assert failed.idempotency_key is None
-    # NQ ditolak lalu otomatis coba SA → dua panggilan untuk satu request.
-    assert inquiry.await_count == 2
+    # SP ditolak lalu otomatis coba SQ dan NQ → tiga panggilan untuk satu request.
+    assert inquiry.await_count == 3
 
     inquiry.side_effect = None
     retry = await async_client.post('/api/v1/payments', json=body(test_data))
     assert retry.status_code == 200, retry.text
-    assert inquiry.await_count == 3
+    # 3 panggilan (SP+SQ+NQ ditolak) + 1 panggilan sukses saat retry.
+    assert inquiry.await_count == 4
 
 
 @pytest.mark.asyncio
-async def test_nq_rejected_falls_back_to_sa(async_client, test_data, db_session, provider_ok):
-    """NQ ditolak → backend otomatis coba SA → invoice tetap berhasil dibuat."""
+async def test_sp_rejected_falls_back_to_sq(async_client, test_data, db_session, provider_ok):
+    """SP ditolak → backend otomatis coba SQ → invoice tetap berhasil dibuat."""
     inquiry, _ = provider_ok
     inquiry.side_effect = [
         duitku_service.DuitkuRejected('Payment method is inactive', '01'),
-        DEFAULT,  # fallback SA → pakai return_value sukses dari fixture
+        DEFAULT,  # fallback SQ → pakai return_value sukses dari fixture
     ]
     response = await async_client.post('/api/v1/payments', json=body(test_data))
     assert response.status_code == 200, response.text
@@ -203,7 +205,7 @@ async def test_nq_rejected_falls_back_to_sa(async_client, test_data, db_session,
     assert data['payment_url']
     assert inquiry.await_count == 2
     stored = await latest_payment(test_data)
-    assert stored.duitku_payment_method == 'SA'
+    assert stored.duitku_payment_method == 'SQ'
 
 
 @pytest.mark.asyncio
