@@ -134,6 +134,7 @@ def test_support_template_renders_without_placeholders():
     assert 'Tentukan apakah pesanan' not in html
     assert 'Ketentuan final yang perlu ditetapkan' not in html
     assert 'Kebijakan Privasi' not in html
+    assert 'support-refund-steps' in html
 
 
 def test_support_page_has_content_anchors_and_accessible_faq():
@@ -145,9 +146,11 @@ def test_support_page_has_content_anchors_and_accessible_faq():
     assert 'mailto:rajadigital.group@gmail.com' in html
     assert 'https://wa.me/6285602623817' in html
     assert '+62 856-0262-3817' in html
+    assert 'Ada yang bisa kami bantu?' in html
+    assert html.count('class="support-nav-card"') == 5
     assert 'Kebijikan' not in html
     assert 'Refund Guaranteed' not in html
-    assert html.count('role="region"') == 13
+    assert html.count('class="support-accordion__item"') == 13
     assert html.count('aria-controls="faq-') == 13
     assert 'x-cloak' in html
 
@@ -173,12 +176,11 @@ def test_support_terms_and_refund_follow_scannable_structure():
     assert refund_headings == ['Ketentuan Refund', 'Kondisi Pengajuan', 'Cara Mengajukan Refund']
     assert terms.count('class="support-terms-sub__icon"') == 3
     assert refund.count('class="support-terms-sub__icon"') == 3
-    assert '<ol' not in html
+    assert '<ol class="support-refund-steps">' in refund
     assert 'support-terms-list--checks' in terms
     assert 'support-terms-list--conditions' in refund
-    assert 'support-terms-list--steps' in refund
     usage = terms.split('support-terms-list--checks">')[1].split('</ul>')[0]
-    assert usage.count('<li>') == 8
+    assert usage.count('<li>') == 6
     assert terms.count('class="support-info-card"') == 4
     for title in ('Harga dan Rincian Pesanan', 'Verifikasi Pembayaran', 'Bukti Transaksi', 'Hindari Pembayaran Ganda'):
         assert f'<h4 class="support-info-card__title">{title}</h4>' in terms
@@ -186,7 +188,7 @@ def test_support_terms_and_refund_follow_scannable_structure():
     assert 'pembatalan mungkin tidak dapat dilakukan' in terms
     assert refund.count('<li><strong>') == 5
     assert '<strong>Pembayaran gagal atau kedaluwarsa.</strong>' in refund
-    steps = refund.split('support-terms-list--steps">')[1].split('</ul>')[0]
+    steps = refund.split('support-refund-steps">')[1].split('</ol>')[0]
     assert steps.count('<li>') == 4
     for step in (
         'Hubungi tim bantuan melalui',
