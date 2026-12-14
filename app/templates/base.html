@@ -50,6 +50,8 @@
 {% block head %}{% endblock %}
   <!-- Alpine.js must load synchronously in <head> so x-data components are defined before body scripts run -->
   <script src="/static/js/alpine.min.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
+  <!-- events.js defines eventsPage() used by x-data on invite pages; must run before Alpine's microtask auto-start -->
+  <script src="/static/js/events.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
 </head>
 <body class="{% block body_class %}font-body bg-gray-50 text-navy antialiased{% endblock %}">
 
