@@ -544,7 +544,7 @@ async def create_payment(
                     "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
                 ) from rejected
 
-        except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc:
+        except (duitku_service.DuitkuUncertain, httpx.HTTPError, ValueError) as exc:
             logger.warning(
                 "Duitku inquiry uncertain for payment %s (method=%s, kind=%s)",
                 payment.id, payment.duitku_payment_method, getattr(exc, "kind", type(exc).__name__),

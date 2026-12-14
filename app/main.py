@@ -16,8 +16,8 @@ from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+import logging
 
 from app.core.config import settings
 from app.middleware import (  # noqa: F401
@@ -92,6 +92,19 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "data": exc.errors(),
         },
     )
+
+
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    """Catch-all for unhandled exceptions on API routes — return JSON, not HTML."""
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(
+            status_code=500,
+            content={"success": False, "message": "Terjadi kesalahan server. Silakan coba lagi.", "data": None},
+        )
+    # Non-API: let default handler render HTML
+    raise
 
 
 @app.get("/health")
