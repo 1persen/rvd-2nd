@@ -124,16 +124,6 @@
 
       </div>
 
-            <label class="vote-field">
-              <span>Metode pembayaran</span>
-              <div class="vote-methods" role="radiogroup" aria-label="Metode pembayaran">
-                <button type="button" role="radio" aria-checked="true" class="is-active"
-                  :disabled="formLocked || isLoading">
-                  <span>QRIS</span>
-                </button>
-              </div>
-            </label>
-
       {# Footer tetap: total dan tombol selalu terlihat saat isi form di-scroll. #}
             <div class="vote-modal-footer">
               <div class="vote-breakdown" x-show="payment || (totalAmount > 0 && (form.name || form.email || form.phone))">
