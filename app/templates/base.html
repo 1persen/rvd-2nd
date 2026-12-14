@@ -48,10 +48,6 @@
   [x-cloak] { display: none !important; }
 </style>
 {% block head %}{% endblock %}
-  <!-- Alpine.js must load synchronously in <head> so x-data components are defined before body scripts run -->
-  <script src="/static/js/alpine.min.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
-  <!-- events.js defines eventsPage() used by x-data on invite pages; must run before Alpine's microtask auto-start -->
-  <script src="/static/js/events.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
 </head>
 <body class="{% block body_class %}font-body bg-gray-50 text-navy antialiased{% endblock %}">
 
@@ -65,9 +61,11 @@
 
 {% block footer %}{% include "partials/footer.html" %}{% endblock %}
 
-  <script defer src="/static/js/vote_modal.js?v={{ vote_modal_js_version | default("preview", true) }}"></script>
-  <script defer src="/static/js/theme-toggle.js?v={{ tailwind_css_version | default("preview", true) }}"></script>
-
 {% block scripts %}{% endblock %}
+
+  <script defer src="/static/js/vote_modal.js?v={{ vote_modal_js_version | default("preview", true) }}"></script>
+  <!-- Alpine.js self-hosted to avoid CDN issues; defer keeps it after block scripts (eventsPage) -->
+  <script defer src="/static/js/alpine.min.js?v={{ tailwind_css_version | default("preview", true) }}"></script>
+  <script defer src="/static/js/theme-toggle.js?v={{ tailwind_css_version | default("preview", true) }}"></script>
 </body>
 </html>
