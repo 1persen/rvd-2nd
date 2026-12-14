@@ -930,21 +930,13 @@ html.dark .public-site .support-contact-value[href]:hover { color:#f0dcb4; }
   line-height: 1.7;
   color: var(--muted);
 }
-/* Unify support headings to ink; use navy/gold only for structural decoration */
+/* Sub-judul (h3 grup): ink 600 — satu sumber untuk terms-sub, faq-group, contact-title */
 .public-site .support-page .support-terms-sub,
-.public-site .support-page .support-faq-group,
-.public-site .support-page .support-contact-title,
-.public-site .support-page .section-heading h2 {
+.public-site .support-page .support-contact-title {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -.01em;
   color: var(--ink);
-}
-
-/* FAQ heading override (cleaner cascade) */
-.public-site .support-page .support-faq-block .support-faq-group {
-  font-weight: 600;
-  border-bottom: 1px solid var(--line);
 }
 
 /* Refund steps: unify to body text */
@@ -1631,7 +1623,7 @@ html.dark .public-site .support-chevron { background-color: var(--muted); }
 
 /* Section shortcut nav: 5 quick-jump cards. */
 .public-site .support-page nav.support-nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-block:20px 32px; }
-.public-site .support-page .support-nav a.support-nav-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:17px 16px; border:1px solid #e3e5e9; border-radius:12px; background:var(--surface); color:#102D52; font-weight:600; text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.public-site .support-page .support-nav a.support-nav-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:17px 16px; border:1px solid #e3e5e9; border-radius:12px; background:var(--surface); color:var(--ink); font-weight:600; text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
 .public-site .support-page .support-nav a.support-nav-card:hover { transform:translateY(-3px); box-shadow:0 4px 24px rgba(0,0,0,.06); border-color:#c9cdd8; }
 .public-site .support-page .support-nav a.support-nav-card:focus-visible { outline:3px solid #a67831; outline-offset:2px; }
 .public-site .support-page .support-nav .support-nav-card svg { width:20px; height:20px; flex:none; color:#102D52; }
@@ -1647,7 +1639,7 @@ html.dark .public-site .support-chevron { background-color: var(--muted); }
 /* FAQ groups: scannable block header with a count pill; accordion items keep their existing styles. */
 .public-site .support-page .support-faq-block { margin-top:0; }
 .public-site .support-page .support-faq-block + .support-faq-block { margin-top:28px; }
-.public-site .support-page .support-faq-block .support-faq-group { display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:6px; margin:0 0 6px; padding-bottom:8px; border-bottom:1px solid #e3e5e9; font-size:1rem; font-weight:700; letter-spacing:-.01em; color:#102D52; }
+.public-site .support-page .support-faq-block .support-faq-group { display:flex; flex-wrap:wrap; align-items:center; gap:8px; row-gap:6px; margin:0 0 6px; padding-bottom:8px; border-bottom:1px solid #e3e5e9; font-size:1rem; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
 .public-site .support-page .support-faq-block .support-faq-count { display:inline-flex; align-items:center; flex:none; margin-left:2px; padding:2px 10px; border-radius:9999px; background:#F8F7F3; color:#53647E; font-size:11px; font-weight:600; letter-spacing:.02em; }
 
 /* Terms note as a compact callout (scoped override of the generic .support-terms-note). */
