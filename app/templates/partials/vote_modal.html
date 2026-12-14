@@ -120,12 +120,8 @@
               <p class="vote-hint" x-show="form.effect" x-cloak>Gift dipilih: paket <b x-text="form.qty"></b> vote, efek animasi sebagai bonus. Ubah jumlah vote manual akan melepas gift.</p>
               <p class="vote-hint" x-show="allEffects.length && !form.effect" x-cloak>Gift adalah paket beli cepat: klik gift untuk membeli paket vote sekaligus mendapat efeknya.</p>
               <p class="vote-hint" x-show="!allEffects.length" x-cloak>Gift belum tersedia untuk event ini.</p>
-            </div>
 
-      </div>
-
-      {# Footer tetap: total dan tombol selalu terlihat saat isi form di-scroll. #}
-            <div class="vote-modal-footer">
+              {# Rincian biaya: di dalam scroll-area agar tidak memakan ruang tetap #}
               <div class="vote-breakdown" x-show="payment || (totalAmount > 0 && (form.name || form.email || form.phone))">
                 <dl class="vote-breakdown-list">
                   <div>
@@ -149,8 +145,10 @@
                 <strong x-text="'Rp' + total.toLocaleString('id-ID')"></strong>
               </div>
               <p class="vote-hint">Harga per suara: Rp <span x-text="pricePerVote.toLocaleString('id-ID')"></span>. Total dihitung ulang oleh server.</p>
-              {# Tombol ini hanya untuk membuat invoice; setelah tautan bayar ada,
-                 tombol di blok pembayaran di atas yang dipakai (tidak dobel). #}
+            </div>
+
+      {# Footer kompak: hanya tombol submit + hint ringkas #}
+            <div class="vote-modal-footer">
               <button type="submit" class="btn btn-primary vote-modal-full"
                 :disabled="isLoading || !votingOpen || !event?.payments_configured" :aria-busy="isLoading">
                 <span x-show="!isLoading"><span x-text="payment ? 'Coba lagi' : 'Lanjutkan pembayaran'"></span> · <span x-text="form.qty"></span> suara</span>
