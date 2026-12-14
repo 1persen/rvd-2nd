@@ -66,7 +66,7 @@
   <div class="event-bottom-spacer" aria-hidden="true"></div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/js/events.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
+{% block scripts %}<script defer src="/static/js/events.js?v={{ tailwind_css_version | default('preview', true) }}"></script>
 {% if vote_target %}<script type="application/json" id="vote-target-data">{{ {"event": event, "team": vote_target} | tojson }}</script>
 <script>
   window.addEventListener('DOMContentLoaded', function () {
