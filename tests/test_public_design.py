@@ -241,3 +241,26 @@ def test_admin_login_has_labeled_credentials_and_error_feedback():
     assert 'for="email"' in html
     assert 'for="password"' in html
     assert 'role="alert"' in html
+
+
+def test_event_invite_contrast_guard_and_school_name():
+    """Event invite page must have contrast guard for default background and
+    school name white on dark cards (higher specificity than public.css)."""
+    from pathlib import Path
+    css_path = Path(__file__).parent.parent / "app" / "static" / "css" / "invite.css"
+    css = css_path.read_text()
+
+    # Contrast guard for data-bg="default" (no themed background):
+    # heading ink #172B32, subtle muted #637176 — scoped to section-heading
+    assert '.event-page[data-bg="default"] .section-heading h2' in css
+    assert 'color: #172B32' in css
+    assert '.event-page[data-bg="default"] .section-heading .subtle' in css
+    assert 'color: #637176' in css
+
+    # School name on dark glass cards: higher specificity rule wins over
+    # public.css .public-site .participant-school (muted)
+    assert '.public-site .event-page .participant-school' in css
+    assert 'color: #fff' in css
+
+    # Stage heading (inside .award-stage dark) must NOT be overridden by guard
+    assert '.event-page[data-bg="default"] .stage-heading' not in css

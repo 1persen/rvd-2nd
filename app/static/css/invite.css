@@ -115,6 +115,17 @@
   line-height: 1.8;
 }
 
+/* Default background (no themed background): the cream body shows through,
+   so light --event-text would vanish. Force readable platform colours;
+   gold em stays as the accent. Scoped to the no-background branch only. */
+.event-page[data-bg="default"] .section-heading h2 {
+  color: #172B32;
+}
+.event-page[data-bg="default"] .section-heading > p,
+.event-page[data-bg="default"] .section-heading .subtle {
+  color: #637176;
+}
+
 /* Leaderboard ranking heading on event page */
 .event-page .ranking-heading h2 em {
   color: var(--gold);
@@ -154,7 +165,9 @@
   overflow-wrap: anywhere;
 }
 
-.event-page .participant-school {
+/* School name on dark glass cards must be white for contrast.
+   Higher specificity (0,3,0) beats public.css (0,2,0) muted override. */
+.public-site .event-page .participant-school {
   color: #fff;
   font-size: 0.5625rem;
   margin-top: 0.25rem;
