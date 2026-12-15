@@ -12,17 +12,15 @@
             <!-- Column 1: Branding (crown, wordmark, tagline, buttons, benefits) -->
                         <div class="branding-column home-hero-copy">
                           <!-- Brand Identity -->
-                                                                                                      <div class="brand-identity">
-                                                                                                        <span class="brand-name">RAJA VOTING DIGITAL</span>
-                                                                                                        <span class="brand-crown-wrapper" aria-hidden="true"><span class="brand-crown-dot"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path d="M20 4L27 13L38 13L30 20L36 31L20 25L4 31L10 20L2 13L13 13L20 4Z" fill="#F2B51F"/></svg></span><span class="brand-line"></span></span>
-                                                                                                      </div>
+                                                    <div class="brand-identity">
+                                                      <span class="brand-name">RAJA VOTING DIGITAL</span>
+                                                    </div>
               
                           <!-- Tagline -->
                           <p class="brand-tagline">Your Partner in Digital Event Solutions.</p>
               
                           <!-- Headline -->
                           <h1 class="hero-title">Tingkatkan potensi eventmu bersama <span class="highlight">RVD!</span></h1>
-                          <span class="gold-curve" aria-hidden="true"></span>
               
                           <!-- Description - 2 lines, 13-14px, line-height 1.5 -->
                           <p class="hero-description">Jadi mitra kolaborasi kami dan hadirkan voting berbayar<br>serta rekapitulasi digital untuk menambah pemasukan eventmu.</p>
@@ -107,16 +105,6 @@
         </div>
     </section>
 
-  <nav class="home-product-nav shell" aria-label="Fitur Raja Voting Digital">
-    <div class="home-product-track" role="group" aria-label="Layanan RVD">
-      <span class="home-product-indicator is-voting" aria-hidden="true"></span>
-      <a href="/events" class="home-product-item is-active" aria-current="page">{{ icon('trophy') }}<span>Voting</span></a>
-      <a href="/leaderboard" class="home-product-item">{{ icon('star') }}<span>Peringkat</span></a>
-      <a href="/events" class="home-product-item">{{ icon('users') }}<span>Peserta</span></a>
-      <a href="/support" class="home-product-item">{{ icon('shield') }}<span>Bantuan</span></a>
-    </div>
-  </nav>
-
   <section id="event-unggulan" class="shell home-featured-section">
     <div class="home-section-heading"><div><p class="eyebrow">PILIH PANGGUNG BERIKUTNYA</p><h2>Event yang sedang berjalan</h2></div><a class="home-section-link" href="/events">Semua event {{ icon('arrow') }}</a></div>
     {% if event %}
@@ -164,27 +152,22 @@
       </div>
           </section>
 
-        <section class="shell home-packages-section">
-        <div class="home-section-heading"><div><p class="eyebrow">PAKET RVD</p><h2>Pilih paket yang tepat untukmu</h2></div></div>
-        <div class="packages-grid">
-          <article class="card">
-            <div class="card-badge">Paket Dasar</div>
-            <h3 class="card-title">Fitur Dasar</h3>
-            <p class="card-desc">Untuk event kecil dengan kebutuhan voting standar.</p>
-            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
-          </article>
-          <article class="card">
-            <div class="card-badge">Paket Pro</div>
-            <h3 class="card-title">Fitur Pro</h3>
-            <p class="card-desc">Untuk event menengah dengan fitur lanjutan.</p>
-            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
-          </article>
-          <article class="card">
-            <div class="card-badge">Paket Premium</div>
-            <h3 class="card-title">Fitur Premium</h3>
-            <p class="card-desc">Untuk event besar dengan semua fitur unggulan.</p>
-            <a href="/pricing" class="button button-primary">Pilot Pakai</a>
-          </article>
+        <section class="shell home-packages-section home-mitra-section">
+        <div class="home-mitra-header">
+          <p class="eyebrow">KEMITRAAN RVD</p>
+          <h2>GABUNG JADI MITRA?</h2>
+          <p class="home-mitra-subtitle">Hadirkan voting berbayar dan pengelolaan hasil digital untuk mendukung kesuksesan eventmu.</p>
+        </div>
+        <div class="home-mitra-card">
+          <h3>Solusi Voting Digital untuk Eventmu</h3>
+          <p class="home-mitra-card__lead">Fitur yang tersedia:</p>
+          <ul class="home-mitra-checklist">
+            <li><svg class="check-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#102D52"/><path d="M6 10.5L8.5 13L14 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sistem voting berbayar</li>
+            <li><svg class="check-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#102D52"/><path d="M6 10.5L8.5 13L14 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pembayaran digital QRIS</li>
+            <li><svg class="check-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#102D52"/><path d="M6 10.5L8.5 13L14 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Rekapitulasi hasil voting</li>
+            <li><svg class="check-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#102D52"/><path d="M6 10.5L8.5 13L14 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Leaderboard transparan</li>
+          </ul>
+          <a href="https://wa.me/6285602623817" class="home-mitra-button">Daftar Menjadi Mitra</a>
         </div>
   </section>
 </div>

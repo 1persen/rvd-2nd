@@ -11,7 +11,7 @@
       </div>
     </div>
     <nav class="event-tabs" aria-label="Bagian event">
-      <button type="button" @click="setTab('beranda')" :aria-current="tab === 'beranda' ? 'page' : null" :class="{ 'is-active': tab === 'beranda' }">{{ icon('home') }}<span>BERANDA</span><span x-show="tab === 'beranda'" class="tab-dot"></span></button>
+      <button type="button" @click="setTab('beranda')" :aria-current="tab === 'beranda' ? 'page' : null" :class="{ 'is-active': tab === 'beranda' }">{{ icon('home') }}<span>HOME</span><span x-show="tab === 'beranda'" class="tab-dot"></span></button>
       {% if theme.show_participants %}
       <button type="button" @click="setTab('peserta')" :aria-current="tab === 'peserta' ? 'page' : null" :class="{ 'is-active': tab === 'peserta' }">{{ icon('users') }}<span>PESERTA</span><span x-show="tab === 'peserta'" class="tab-dot"></span></button>
       {% endif %}
@@ -28,3 +28,9 @@
     </div>
   </div>
 </header>
+<!-- Back button below navbar -->
+<div class="event-back-wrap shell">
+  <a href="{{ event.invite_path }}" class="event-back-link" aria-label="Kembali ke Event">
+    {{ icon('arrow') }}<span>Kembali ke Event</span>
+  </a>
+</div>

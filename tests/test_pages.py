@@ -39,6 +39,38 @@ def test_every_template_named_in_routers_exists():
     assert not missing, f"templates referenced but missing: {missing}"
 
 
+def test_every_template_has_balanced_divs():
+    """A missing </div> in an overlay partial (e.g. vote_modal.html, included via
+    block vote_overlays BEFORE <main>) makes the browser parser swallow <main>,
+    <footer> and every page script into the hidden modal — Alpine then hides the
+    whole page via x-show="open" and the invite page renders blank (regression
+    of commit 9001294). Guard every template against unbalanced <div> tags.
+    """
+    from html.parser import HTMLParser
+
+    class DivBalance(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.depth = 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "div":
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if tag == "div":
+                self.depth -= 1
+
+    templates = sorted((ROOT / "app" / "templates").rglob("*.html"))
+    assert templates, "templates directory missing"
+    for path in templates:
+        balance = DivBalance()
+        balance.feed(path.read_text(encoding="utf-8"))
+        assert balance.depth == 0, (
+            f"{path.relative_to(ROOT)}: unbalanced <div> tags (final depth {balance.depth})"
+        )
+
+
 @pytest.mark.asyncio
 async def test_discovery_lists_published_events_without_drafts(db_session):
     suffix = uuid.uuid4().hex[:8]

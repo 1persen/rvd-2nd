@@ -64,7 +64,7 @@
 {% block scripts %}{% endblock %}
 
   <script defer src="/static/js/vote_modal.js?v={{ vote_modal_js_version | default("preview", true) }}"></script>
-  <!-- Alpine.js self-hosted to avoid CDN issues -->
+  <!-- Alpine.js self-hosted to avoid CDN issues; defer keeps it after block scripts (eventsPage) -->
   <script defer src="/static/js/alpine.min.js?v={{ tailwind_css_version | default("preview", true) }}"></script>
   <script defer src="/static/js/theme-toggle.js?v={{ tailwind_css_version | default("preview", true) }}"></script>
 </body>

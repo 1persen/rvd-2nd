@@ -40,6 +40,9 @@ class PaymentOut(BaseModel):
     package_code: str
     package_label: str
     qty: int
+    voting_amount: int
+    service_fee: int
+    total_amount: int
     amount: int
     votes: int
     status: PaymentStatus

@@ -45,7 +45,7 @@ def request(path='/'):
                     'server': ('test', 80)})
 
 
-@pytest.mark.parametrize('name', ['landing', 'events', 'leaderboard', 'voting_closed'])
+@ pytest.mark.parametrize('name', ['landing', 'events', 'leaderboard', 'voting_closed'])
 def test_public_templates_render(name):
     event = {'id': 'event-example', 'name': 'Creative Awards', 'description': '',
              'is_voting_open': True, 'status': 'Voting dibuka', 'banner_url': None,
@@ -60,12 +60,10 @@ def test_public_templates_render(name):
     assert 'id="main-content"' in html
     if name == 'landing':
         assert 'class="public-header shell"' in html
-        assert 'home-product-track' in html
         assert 'Temukan event' in html
         assert '<h1>Platform Voting Digital</h1>' not in html
         assert 'Satu suara.' not in html
         assert 'Event yang sedang berjalan' in html
-        assert all(label in html for label in ('Voting', 'Peringkat', 'Peserta', 'Bantuan'))
         assert 'Event &amp; Peserta' not in html
 
 
@@ -136,6 +134,7 @@ def test_support_template_renders_without_placeholders():
     assert 'Tentukan apakah pesanan' not in html
     assert 'Ketentuan final yang perlu ditetapkan' not in html
     assert 'Kebijakan Privasi' not in html
+    assert 'support-refund-steps' in html
 
 
 def test_support_page_has_content_anchors_and_accessible_faq():
@@ -147,9 +146,11 @@ def test_support_page_has_content_anchors_and_accessible_faq():
     assert 'mailto:rajadigital.group@gmail.com' in html
     assert 'https://wa.me/6285602623817' in html
     assert '+62 856-0262-3817' in html
+    assert 'Ada yang bisa kami bantu?' in html
+    assert html.count('class="support-nav-card"') == 5
     assert 'Kebijikan' not in html
     assert 'Refund Guaranteed' not in html
-    assert html.count('role="region"') == 13
+    assert html.count('class="support-accordion__item"') == 13
     assert html.count('aria-controls="faq-') == 13
     assert 'x-cloak' in html
 
@@ -175,12 +176,11 @@ def test_support_terms_and_refund_follow_scannable_structure():
     assert refund_headings == ['Ketentuan Refund', 'Kondisi Pengajuan', 'Cara Mengajukan Refund']
     assert terms.count('class="support-terms-sub__icon"') == 3
     assert refund.count('class="support-terms-sub__icon"') == 3
-    assert '<ol' not in html
+    assert '<ol class="support-refund-steps">' in refund
     assert 'support-terms-list--checks' in terms
     assert 'support-terms-list--conditions' in refund
-    assert 'support-terms-list--steps' in refund
     usage = terms.split('support-terms-list--checks">')[1].split('</ul>')[0]
-    assert usage.count('<li>') == 8
+    assert usage.count('<li>') == 6
     assert terms.count('class="support-info-card"') == 4
     for title in ('Harga dan Rincian Pesanan', 'Verifikasi Pembayaran', 'Bukti Transaksi', 'Hindari Pembayaran Ganda'):
         assert f'<h4 class="support-info-card__title">{title}</h4>' in terms
@@ -188,7 +188,7 @@ def test_support_terms_and_refund_follow_scannable_structure():
     assert 'pembatalan mungkin tidak dapat dilakukan' in terms
     assert refund.count('<li><strong>') == 5
     assert '<strong>Pembayaran gagal atau kedaluwarsa.</strong>' in refund
-    steps = refund.split('support-terms-list--steps">')[1].split('</ul>')[0]
+    steps = refund.split('support-refund-steps">')[1].split('</ol>')[0]
     assert steps.count('<li>') == 4
     for step in (
         'Hubungi tim bantuan melalui',
@@ -241,3 +241,26 @@ def test_admin_login_has_labeled_credentials_and_error_feedback():
     assert 'for="email"' in html
     assert 'for="password"' in html
     assert 'role="alert"' in html
+
+
+def test_event_invite_contrast_guard_and_school_name():
+    """Event invite page must have contrast guard for default background and
+    school name white on dark cards (higher specificity than public.css)."""
+    from pathlib import Path
+    css_path = Path(__file__).parent.parent / "app" / "static" / "css" / "invite.css"
+    css = css_path.read_text()
+
+    # Contrast guard for data-bg="default" (no themed background):
+    # heading ink #172B32, subtle muted #637176 — scoped to section-heading
+    assert '.event-page[data-bg="default"] .section-heading h2' in css
+    assert 'color: #172B32' in css
+    assert '.event-page[data-bg="default"] .section-heading .subtle' in css
+    assert 'color: #637176' in css
+
+    # School name on dark glass cards: higher specificity rule wins over
+    # public.css .public-site .participant-school (muted)
+    assert '.public-site .event-page .participant-school' in css
+    assert 'color: #fff' in css
+
+    # Stage heading (inside .award-stage dark) must NOT be overridden by guard
+    assert '.event-page[data-bg="default"] .stage-heading' not in css

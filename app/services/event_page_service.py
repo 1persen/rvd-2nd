@@ -359,6 +359,13 @@ def build_invite_context(
     template_key = resolve_template_key(getattr(event, "template_key", DEFAULT_TEMPLATE))
     theme = normalize_theme_config(getattr(event, "theme_config", None))
     assets = resolve_assets(event, theme, asset_overrides)
+
+    # If theme asks for image background but no asset resolved, fall back to
+    # default branch so the contrast guard in invite.css applies and cream body
+    # doesn't show white text on light background.
+    if theme.get("background_type") == "image" and not assets.get("background"):
+        theme["background_type"] = "default"
+
     payload = event_dict(
         event,
         total_teams=total_teams,

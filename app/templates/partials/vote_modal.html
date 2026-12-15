@@ -120,32 +120,36 @@
               <p class="vote-hint" x-show="form.effect" x-cloak>Gift dipilih: paket <b x-text="form.qty"></b> vote, efek animasi sebagai bonus. Ubah jumlah vote manual akan melepas gift.</p>
               <p class="vote-hint" x-show="allEffects.length && !form.effect" x-cloak>Gift adalah paket beli cepat: klik gift untuk membeli paket vote sekaligus mendapat efeknya.</p>
               <p class="vote-hint" x-show="!allEffects.length" x-cloak>Gift belum tersedia untuk event ini.</p>
-            </div>
-
-            <label class="vote-field">
-              <span>Metode pembayaran <em>*</em></span>
-              <div class="vote-methods" role="radiogroup" aria-label="Metode pembayaran">
-                <template x-for="m in methods" :key="m.code">
-                  <button type="button" role="radio" :aria-checked="form.method === m.code"
-                    :class="{ 'is-active': form.method === m.code }" @click="form.method = m.code"
-                    :disabled="formLocked || isLoading" x-text="m.name"></button>
-                </template>
-              </div>
-              <small class="vote-hint" x-show="methodsLoaded && !methods.length" x-cloak>Metode pembayaran belum tersedia. Hubungi panitia.</small>
-              <small class="vote-hint" x-show="methods.length" x-cloak>Pilih salah satu. Jika satu metode gagal, kamu bisa langsung beralih ke metode lain.</small>
-            </label>
-
       </div>
 
-      {# Footer tetap: total dan tombol selalu terlihat saat isi form di-scroll. #}
-            <div class="vote-modal-footer">
-              <div class="vote-total">
+              {# Rincian biaya: di dalam scroll-area agar tidak memakan ruang tetap #}
+              <div class="vote-breakdown" x-show="payment || (totalAmount > 0 && (form.name || form.email || form.phone))">
+                <dl class="vote-breakdown-list">
+                  <div>
+                    <dt>Biaya Voting</dt>
+                    <dd x-text="'Rp' + votingAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div>
+                    <dt>Biaya Layanan</dt>
+                    <dd x-text="'Rp' + serviceFee.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div class="vote-breakdown-total">
+                    <dt>Total Pembayaran</dt>
+                    <dd x-text="'Rp' + totalAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                </dl>
+                <p class="vote-fee-note" x-show="!payment && totalAmount > 0">Biaya layanan dihitung otomatis berdasarkan total pembelian voting.</p>
+              </div>
+              {# Fallback saat belum ada payment (sebelum submit) #}
+              <div class="vote-total" x-show="!payment && totalAmount === 0 && (form.name || form.email || form.phone)">
                 <span>Total pembayaran</span>
-                <strong x-text="'Rp ' + total.toLocaleString('id-ID')"></strong>
+                <strong x-text="'Rp' + total.toLocaleString('id-ID')"></strong>
               </div>
               <p class="vote-hint">Harga per suara: Rp <span x-text="pricePerVote.toLocaleString('id-ID')"></span>. Total dihitung ulang oleh server.</p>
-              {# Tombol ini hanya untuk membuat invoice; setelah tautan bayar ada,
-                 tombol di blok pembayaran di atas yang dipakai (tidak dobel). #}
+            </div>
+
+      {# Footer kompak: hanya tombol submit + hint ringkas #}
+            <div class="vote-modal-footer">
               <button type="submit" class="btn btn-primary vote-modal-full"
                 :disabled="isLoading || !votingOpen || !event?.payments_configured" :aria-busy="isLoading">
                 <span x-show="!isLoading"><span x-text="payment ? 'Coba lagi' : 'Lanjutkan pembayaran'"></span> · <span x-text="form.qty"></span> suara</span>

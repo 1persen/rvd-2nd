@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import time
 import uuid
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, DEFAULT
 
 from datetime import datetime, timedelta, timezone
 
@@ -69,16 +69,18 @@ async def latest_payment(data):
 
 
 def status_response(code, **overrides):
+    # qty=3, price_per_vote=1000 -> voting_amount=3000, service_fee=21, total_amount=3021
+    total_amount = 3021
     async def respond(*, merchant_order_id):
         return {'merchantOrderId': merchant_order_id, 'reference': 'test-reference',
-                'amount': '3000', 'fee': '0.00', 'statusCode': code,
+                'amount': str(total_amount), 'fee': '0.00', 'statusCode': code,
                 'statusMessage': {'00': 'SUCCESS', '01': 'PROCESS', '02': 'CANCELED'}.get(code, 'UNKNOWN'), **overrides}
     return respond
 
 
 def callback(payment):
     data = {'merchantCode': settings.DUITKU_MERCHANT_CODE, 'merchantOrderId': payment['id'],
-            'amount': str(payment['amount']), 'reference': 'test-reference', 'resultCode': '00'}
+            'amount': str(payment['total_amount']), 'reference': 'test-reference', 'resultCode': '00'}
     data['signature'] = hmac.new(settings.DUITKU_API_KEY.encode(),
         (data['merchantCode'] + data['amount'] + data['merchantOrderId']).encode(), hashlib.sha256).hexdigest()
     return data
@@ -166,18 +168,44 @@ async def test_creating_state_blocks_new_invoice(async_client, test_data, db_ses
 
 @pytest.mark.asyncio
 async def test_rejected_invoice_releases_key_and_allows_retry(async_client, test_data, db_session, provider_ok):
+    """SP, SQ, dan NQ semua ditolak → gagal, kunci lepas, retry bisa sukses lagi."""
     inquiry, _ = provider_ok
-    inquiry.side_effect = [duitku_service.DuitkuRejected('Payment method is inactive', '01')]
+    inquiry.side_effect = [
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+    ]
     rejected = await async_client.post('/api/v1/payments', json=body(test_data))
     assert rejected.status_code == 400, rejected.text
     failed = await latest_payment(test_data)
     assert failed.status == PaymentStatus.FAILED
     assert failed.idempotency_key is None
+    # SP ditolak lalu otomatis coba SQ dan NQ → tiga panggilan untuk satu request.
+    assert inquiry.await_count == 3
 
     inquiry.side_effect = None
     retry = await async_client.post('/api/v1/payments', json=body(test_data))
     assert retry.status_code == 200, retry.text
+    # 3 panggilan (SP+SQ+NQ ditolak) + 1 panggilan sukses saat retry.
+    assert inquiry.await_count == 4
+
+
+@pytest.mark.asyncio
+async def test_sp_rejected_falls_back_to_sq(async_client, test_data, db_session, provider_ok):
+    """SP ditolak → backend otomatis coba SQ → invoice tetap berhasil dibuat."""
+    inquiry, _ = provider_ok
+    inquiry.side_effect = [
+        duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        DEFAULT,  # fallback SQ → pakai return_value sukses dari fixture
+    ]
+    response = await async_client.post('/api/v1/payments', json=body(test_data))
+    assert response.status_code == 200, response.text
+    data = response.json()['data']
+    assert data['status'] == 'PENDING'
+    assert data['payment_url']
     assert inquiry.await_count == 2
+    stored = await latest_payment(test_data)
+    assert stored.duitku_payment_method == 'SQ'
 
 
 @pytest.mark.asyncio
@@ -243,7 +271,8 @@ async def test_callback_can_arrive_before_inquiry_returns(async_client, test_dat
         async with async_session() as other:
             saved = await payment_repo.get_by_duitku_merchant_order_id(other, order_id)
             assert saved is not None, 'Invoice must be committed before contacting provider'
-        delivered = await async_client.post('/api/v1/payments/duitku/callback', data=callback({'id': order_id, 'amount': 3000}))
+        # Use the actual saved payment (which has total_amount) for the callback
+        delivered = await async_client.post('/api/v1/payments/duitku/callback', data=callback({'id': saved.id, 'total_amount': saved.total_amount}))
         assert delivered.status_code == 200, delivered.text
         return {'statusCode': '00', 'reference': 'test-reference',
                 'paymentUrl': 'https://sandbox.duitku.com/checkout/test', 'qrString': 'test-qr'}

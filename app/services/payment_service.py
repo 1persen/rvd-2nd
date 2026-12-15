@@ -201,21 +201,13 @@ def _build_snapshot(
     }
 
 
-def public_payment_methods() -> list[dict]:
-    """Pilihan metode untuk modal: daftar tetap, tanpa inquiry ke Duitku.
-
-    Kode dikirim ke Duitku sebagai `paymentMethod` saat invoice dibuat. Biaya
-    admin (jika ada) ditentukan Duitku di halaman pembayarannya, bukan di sini.
-    """
-    return [{"code": m["code"], "name": m["label"]} for m in PAYMENT_METHODS]
-
-
 def resolve_payment_method(code: str | None) -> str:
     """Kode metode dari frontend; kosong berarti QRIS."""
     if not code:
         return PAYMENT_METHODS[0]["code"]
     if code not in PAYMENT_METHOD_CODES:
-        raise PaymentError("Metode pembayaran tidak dikenal. Pilih QRIS, ShopeePay, atau DANA.")
+        # Pesan generik: frontend tidak boleh tahu daftar channel di Duitku.
+        raise PaymentError("Metode pembayaran tidak dikenal.")
     return code
 
 
@@ -293,7 +285,15 @@ async def create_payment(
     # _replay_or_raise so a retry with a different method is never replayed.
     duitku_payment_method = resolve_payment_method(payload.payment_method)
 
-    amount = unit_price * qty
+    # Hitung biaya layanan 0,70% (hanya untuk Duitku, bukan Midtrans mock)
+    # Biaya dihitung di backend dan tidak boleh ditentukan oleh frontend.
+    SERVICE_FEE_RATE = 0.007
+    voting_amount = unit_price * qty
+    service_fee = round(voting_amount * SERVICE_FEE_RATE)
+    total_amount = voting_amount + service_fee
+
+    # amount field remains the voting amount for backward compatibility
+    amount = voting_amount
     votes = qty + bonus_votes
 
     snapshot = _build_snapshot(
@@ -372,6 +372,9 @@ async def create_payment(
         package_code=package_code,
         package_label=package_label,
         qty=qty,
+        voting_amount=voting_amount,
+        service_fee=service_fee,
+        total_amount=total_amount,
         amount=amount,
         votes=votes,
         vote_snapshot=snapshot,
@@ -422,7 +425,7 @@ async def create_payment(
         try:
             result = await duitku_service.create_transaction(
                 merchant_order_id=payment.id,
-                payment_amount=payment.amount,
+                payment_amount=payment.total_amount,
                 payment_method=chosen_method,
                 product_details=f"Voting {team.name} - {payment.votes} vote(s)",
                 email=payload.supporter_email,
@@ -447,21 +450,101 @@ async def create_payment(
                 raise PaymentError(
                     "Pembayaran ini sudah diproses. Periksa status pesanan."
                 ) from exc
-            payment.status = PaymentStatus.FAILED
-            payment.idempotency_key = None
-            payment.duitku_payload = {
-                **(payment.duitku_payload or {}),
-                "_inquiry_state": "rejected",
-                "_last_error": (exc.reason or "rejected")[:200],
-                "_last_status_code": exc.status_code,
-            }
-            await session.commit()
-            raise PaymentError(
-                "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                "QRIS, ShopeePay, atau DANA."
-            ) from exc
 
-        except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc:
+            # Auto-fallback transparan antar channel QRIS yang terdaftar
+            # (SP → SQ → NQ). Frontend/CS tidak perlu tahu; method di invoice
+            # bisa beda dari yang direquest.
+            rejected = exc
+            last_fallback: str | None = None
+            for fb_method in PAYMENT_METHOD_CODES[1:]:
+                if payment.duitku_payment_method == fb_method:
+                    continue
+                logger.info(
+                    "%s rejected for %s, attempting auto-fallback to %s",
+                    payment.duitku_payment_method, payment.id, fb_method,
+                )
+                last_fallback = fb_method
+                payment.duitku_payload = {
+                    **(payment.duitku_payload or {}),
+                    "_inquiry_state": "rejected",
+                    "_last_error": (rejected.reason or "rejected")[:200],
+                    "_last_status_code": rejected.status_code,
+                    "_fallback_attempted": fb_method,
+                }
+                payment.duitku_payment_method = fb_method
+                await session.commit()
+                try:
+                    result = await duitku_service.create_transaction(
+                        merchant_order_id=payment.id,
+                        payment_amount=payment.total_amount,
+                        payment_method=fb_method,
+                        product_details=f"Voting {team.name} - {payment.votes} vote(s)",
+                        email=payload.supporter_email,
+                        customer_va_name=payload.supporter_name,
+                        callback_url=f"{settings.APP_BASE_URL}/api/v1/payments/duitku/callback",
+                        return_url=(
+                            f"{settings.APP_BASE_URL}/events/{event.id}/vote/{team.id}"
+                            f"?payment={payment.id}&t={status_token(payment.id)}"
+                        ),
+                        phone_number=payload.supporter_phone,
+                        expiry_period=INVOICE_TTL_MINUTES,
+                    )
+                    # Fallback succeeded - continue to process result below
+                    break
+                except duitku_service.DuitkuRejected as exc_fb:
+                    rejected = exc_fb
+                    logger.warning(
+                        "%s fallback also rejected for payment %s (status=%s, reason=%s)",
+                        fb_method, payment.id, exc_fb.status_code, exc_fb.reason[:200],
+                    )
+                    payment = await payment_repo.get_payment(session, payment.id, for_update=True)
+                    if payment.status != PaymentStatus.PENDING:
+                        # Callback sudah menang duluan. Jangan menurunkan status (D11).
+                        await session.rollback()
+                        raise PaymentError(
+                            "Pembayaran ini sudah diproses. Periksa status pesanan."
+                        ) from exc_fb
+                    continue
+                except (duitku_service.DuitkuUncertain, httpx.HTTPError) as exc_fb:
+                    logger.warning(
+                        "%s fallback uncertain for payment %s (kind=%s)",
+                        fb_method, payment.id, getattr(exc_fb, "kind", type(exc_fb).__name__),
+                    )
+                    payment = await payment_repo.get_payment(session, payment.id, for_update=True)
+                    if payment.status != PaymentStatus.PENDING:
+                        await session.rollback()
+                        return payment
+                    payment.duitku_payload = {
+                        **(payment.duitku_payload or {}),
+                        "_inquiry_state": "unknown",
+                        "_last_error": getattr(exc_fb, "kind", type(exc_fb).__name__),
+                        "_attempts": 0,
+                        "_next_check_at": time.time() + 60,
+                        "_fallback_attempted": fb_method,
+                    }
+                    await session.commit()
+                    return payment
+            else:
+                # Semua channel ditolak: gagal final, kunci idempotensi dilepas
+                # agar user bisa mencoba lagi dengan invoice baru.
+                payment.status = PaymentStatus.FAILED
+                payment.idempotency_key = None
+                final_payload = {
+                    **(payment.duitku_payload or {}),
+                    "_inquiry_state": "rejected",
+                    "_last_error": (rejected.reason or "rejected")[:200],
+                    "_last_status_code": rejected.status_code,
+                }
+                if last_fallback:
+                    final_payload["_fallback_attempted"] = last_fallback
+                payment.duitku_payload = final_payload
+                await session.commit()
+                # Pesan generik: frontend tidak boleh tahu soal multi-channel.
+                raise PaymentError(
+                    "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
+                ) from rejected
+
+        except (duitku_service.DuitkuUncertain, httpx.HTTPError, ValueError) as exc:
             logger.warning(
                 "Duitku inquiry uncertain for payment %s (method=%s, kind=%s)",
                 payment.id, payment.duitku_payment_method, getattr(exc, "kind", type(exc).__name__),
@@ -496,8 +579,7 @@ async def create_payment(
             }
             await session.commit()
             raise PaymentError(
-                "Metode pembayaran ini menolak transaksi. Silakan pilih metode lain: "
-                "QRIS, ShopeePay, atau DANA."
+                "Pembayaran belum dapat diproses. Silakan coba lagi beberapa saat."
             )
         reference = result.get("reference") if isinstance(result, dict) else None
         payment_url = result.get("paymentUrl") if isinstance(result, dict) else None
@@ -645,12 +727,12 @@ async def reconcile_duitku_payment(
             payload.pop(key, None)
 
     # Validasi identitas/invoice: kegagalan di sini adalah manipulasi, bukan verdict.
-    # statusCode yang tak dikenal bukan alasan menolak â€” itu INDETERMINATE.
+    # statusCode yang tak dikenal bukan alasan menolak — itu INDETERMINATE.
     if result is not None:
         mismatch = (
             not isinstance(result, dict)
             or result.get('merchantOrderId') != order_id
-            or not _amount_matches(result.get('amount'), payment.amount)
+            or not _amount_matches(result.get('amount'), payment.total_amount)
             or not isinstance(result.get('reference'), str) or not 0 < len(result['reference']) <= 100
             or bool(payment.duitku_reference and result['reference'] != payment.duitku_reference)
         )
@@ -722,6 +804,9 @@ def to_payment_out(payment: Payment, team: Team) -> PaymentOut:
         package_code=payment.package_code,
         package_label=payment.package_label,
         qty=payment.qty,
+        voting_amount=payment.voting_amount,
+        service_fee=payment.service_fee,
+        total_amount=payment.total_amount,
         amount=payment.amount,
         votes=payment.votes,
         status=payment.status,
@@ -851,7 +936,8 @@ async def process_duitku_callback(
         raise PaymentNotFound("Invoice tidak ditemukan")
     if payment.payment_gateway != PaymentGateway.DUITKU:
         raise PaymentError("Gateway invoice tidak sesuai")
-    if not _amount_matches(payload["amount"], payment.amount):
+    # Validasi terhadap total_amount (termasuk biaya layanan) yang dikirim ke Duitku
+    if not _amount_matches(payload["amount"], payment.total_amount):
         raise PaymentError("Jumlah pembayaran tidak sesuai dengan invoice")
     if payload.get("resultCode") not in ("00", "01", "02"):
         raise PaymentError("Status pembayaran tidak dikenal")

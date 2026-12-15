@@ -65,7 +65,7 @@ async def run(method: str, amount: int) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--method", default="NQ", help="NQ (QRIS), SA (ShopeePay), DA (DANA)")
+    parser.add_argument("--method", default="SP", help="SP (ShopeePay QRIS), SQ (Nusapay QRIS), NQ (Nobu QRIS)")
     parser.add_argument("--amount", type=int, default=1000)
     parser.add_argument("--env", choices=["sandbox", "production"])
     args = parser.parse_args()

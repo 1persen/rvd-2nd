@@ -94,6 +94,19 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    """Catch-all for unhandled exceptions on API routes — return JSON, not HTML."""
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(
+            status_code=500,
+            content={"success": False, "message": "Terjadi kesalahan server. Silakan coba lagi.", "data": None},
+        )
+    # Non-API: let default handler render HTML
+    raise
+
+
 @app.get("/health")
 async def health():
     return {

@@ -31,9 +31,7 @@ function voteModal() {
     open: false,
     event: null,
     team: null,
-    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: '' },
-    methods: [],
-    methodsLoaded: false,
+    form: { name: '', message: '', email: '', phone: '', qty: 1, effect: '', method: 'SP' },
     payment: null,
     // Sumber kebenaran panel status. `payment` hanya respons pembuatan invoice.
     // order: { id, status, inquiry_state, needs_manual_review, payment_url, votes, token }
@@ -63,13 +61,6 @@ function voteModal() {
             }
           };
           document.addEventListener('visibilitychange', this._visibilityHandler);
-          // Metode tidak boleh berganti selama pesanan lama belum pasti: kunci
-          // idempotensi harus tetap agar retry tidak membuat tagihan kedua.
-          this.$watch('form.method', () => {
-            if (this.orderUnresolved) return;
-            this.idempotencyKey = '';
-            this.payment = null;
-          });
           // Setiap perubahan isi pesanan adalah invoice berbeda: kunci idempotensi
           // harus dibuat ulang agar retry tidak mengembalikan invoice lama.
           for (const field of ['qty', 'effect', 'message', 'name', 'phone']) {
@@ -93,7 +84,7 @@ function voteModal() {
               if (!changedTarget) this.restoreOrder();
               this.open = true;
               document.body.style.overflow = 'hidden';
-              this.loadMethods();
+              this.form.method = 'SP'; // Hardcode QRIS; backend handles SP→SQ→NQ fallback transparently
               // Setelah restore (kalau ada), cek status backend SEBELUM mengunci form.
               // Bila status non-PENDING → forgetOrder() + biarkan form tampil.
               if (this.order) {
@@ -139,21 +130,6 @@ function voteModal() {
           if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
         },
 
-    async loadMethods() {
-      if (this.methodsLoaded) return;
-      try {
-        const res = await fetch('/api/v1/payments/methods');
-        const body = await res.json();
-        this.methods = res.ok && body.success ? body.data : [];
-        if (this.methods.length && !this.methods.some(m => m.code === this.form.method)) {
-          this.form.method = this.methods[0].code;
-        }
-      } catch (_) {
-        this.methods = [];
-      } finally {
-        this.methodsLoaded = true;
-      }
-    },
 
     get allEffects() { return this.event?.vote_effects || []; },
     // Kategori Sultan: paket tier tertinggi, ditampilkan terpisah.
@@ -161,7 +137,20 @@ function voteModal() {
     get regularGifts() { return this.allEffects.filter(g => !SULTAN_CODES.includes(g.code)); },
     giftIcon(animation) { return giftIcon(animation); },
     get pricePerVote() { return Number(this.event?.price_per_vote || 0); },
-    get total() { return this.pricePerVote * (Number(this.form.qty) || 0); },
+    get votingAmount() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.voting_amount ?? (this.pricePerVote * (Number(this.form.qty) || 0));
+    },
+    get serviceFee() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.service_fee ?? Math.round(this.votingAmount * 0.007);
+    },
+    get totalAmount() {
+      // Gunakan data dari backend jika ada, fallback ke perhitungan lokal untuk tampilan awal
+      return this.payment?.total_amount ?? this.votingAmount + this.serviceFee;
+    },
+    // Backward compatibility: total dihitung dari votingAmount + serviceFee
+    get total() { return this.totalAmount; },
     get messageLeft() { return SUPPORT_MAX - (this.form.message || '').length; },
     get votingOpen() {
       if (!this.event?.is_voting_open) return false;
@@ -234,7 +223,14 @@ function voteModal() {
             effect_code: f.effect || null,
           }),
         });
-        const body = await res.json();
+        let body = null;
+        try {
+          body = await res.json();
+        } catch {
+          // Respons non-JSON (mis. 'Internal Server Error' plain-text dari platform
+          // deploy): jangan tampilkan pesan SyntaxError teknis ke pendukung.
+          throw new Error('Pembayaran belum dapat dibuat. Silakan coba lagi beberapa saat.');
+        }
         if (!res.ok || !body.success) {
           // Guard backend menolak tagihan kedua: pesanan lama tetap dipegang.
           throw new Error(body.message || 'Pembayaran belum dapat dibuat. Silakan coba lagi.');
@@ -289,6 +285,9 @@ function voteModal() {
             needs_manual_review: Boolean(data.needs_manual_review),
             payment_url: data.payment_url || null,
             votes: Number(data.votes || 0),
+            voting_amount: Number(data.voting_amount || 0),
+            service_fee: Number(data.service_fee || 0),
+            total_amount: Number(data.total_amount || 0),
             supporter_name: data.supporter_name || prev?.supporter_name || this.form.name || '',
             supporter_phone: data.supporter_phone || prev?.supporter_phone || (phoneRaw ? ('08' + phoneRaw) : '') || '',
             status_token: data.status_token || (this.order?.id === data.id ? this.order.status_token : ''),

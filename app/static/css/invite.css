@@ -8,6 +8,26 @@
   background-repeat: no-repeat;
 }
 
+/* Event back link wrapper below navbar */
+.event-back-wrap {
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+.event-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--event-primary, #ffd875);
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+.event-back-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
 .event-page .button-dark {
   background: var(--event-primary);
   border-color: var(--event-primary);
@@ -95,6 +115,17 @@
   line-height: 1.8;
 }
 
+/* Default background (no themed background): the cream body shows through,
+   so light --event-text would vanish. Force readable platform colours;
+   gold em stays as the accent. Scoped to the no-background branch only. */
+.event-page[data-bg="default"] .section-heading h2 {
+  color: #172B32;
+}
+.event-page[data-bg="default"] .section-heading > p,
+.event-page[data-bg="default"] .section-heading .subtle {
+  color: #637176;
+}
+
 /* Leaderboard ranking heading on event page */
 .event-page .ranking-heading h2 em {
   color: var(--gold);
@@ -128,15 +159,17 @@
 
 .event-page .participant-body h3 {
   color: var(--event-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.event-page .participant-school {
-  color: color-mix(in srgb, var(--event-text) 75%, transparent);
-  font-size: 0.85rem;
+/* School name on dark glass cards must be white for contrast.
+   Higher specificity (0,3,0) beats public.css (0,2,0) muted override. */
+.public-site .event-page .participant-school {
+  color: #fff;
+  font-size: 0.5625rem;
   margin-top: 0.25rem;
 }
 
