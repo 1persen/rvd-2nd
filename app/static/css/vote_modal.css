@@ -621,3 +621,128 @@
   .fx-particles, .fx-backdrop, .fx-wave, .fx-trail, .fx-glint, .fx-flash { display: none; }
 }
 
+/* Payment Status Modal - berdiri sendiri setelah callback Duitku */
+.payment-status-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: rgba(23, 43, 50, .6);
+}
+.payment-status-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 48px);
+  padding: 28px 24px;
+  border: 1px solid var(--line, #e4e6df);
+  border-radius: 10px;
+  background: #fbf7ea;
+  color: var(--ink, #172b32);
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 28px 60px rgba(18, 28, 32, .3);
+  text-align: center;
+}
+.payment-status-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.payment-status-kicker {
+  margin: 0 0 4px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted, #666a70);
+}
+.payment-status-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.payment-status-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink, #172b32);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.payment-status-close:hover { background: rgba(23, 43, 50, .07); }
+.payment-status-body { display: grid; gap: 16px; }
+.payment-status-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #a58852;
+}
+.payment-status-icon[x-show="status === 'SUCCESS'"] { color: #2a9d8f; }
+.payment-status-icon[x-show="status === 'FAILED'"] { color: #e76f51; }
+.payment-status-message {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink, #172b32);
+}
+.payment-status-meta {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted, #666a70);
+}
+.payment-status-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line, #e4e6df);
+}
+.payment-status-meta div:last-child { border-bottom: 0; }
+.payment-status-meta dt { font-weight: 500; }
+.payment-status-meta dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink, #172b32);
+  overflow-wrap: anywhere;
+}
+.payment-status-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.payment-status-actions .btn { text-decoration: none; }
+.payment-status-full { width: 100%; justify-content: center; }
+
+@media (max-width: 640px) {
+  .payment-status-modal { padding: 0; align-items: stretch; }
+  .payment-status-panel {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 24px 20px;
+    justify-content: center;
+  }
+}
+

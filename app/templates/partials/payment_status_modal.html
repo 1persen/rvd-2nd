@@ -1,0 +1,38 @@
+{% from "macros/public.html" import icon %}
+<div x-data="paymentStatusModal()" x-show="open" x-cloak class="payment-status-modal" role="dialog" aria-modal="true" aria-labelledby="payment-status-title" @click.self="close()">
+  <div class="payment-status-panel" role="document">
+    <header class="payment-status-head">
+      <div>
+        <p class="payment-status-kicker" x-text="eventName"></p>
+        <h2 id="payment-status-title" class="payment-status-title" x-text="teamName"></h2>
+      </div>
+      <button type="button" class="payment-status-close" @click="close()" aria-label="Tutup">×</button>
+    </header>
+
+    <div class="payment-status-body">
+      <div class="payment-status-icon" x-show="status === 'SUCCESS'" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      </div>
+      <div class="payment-status-icon" x-show="status === 'PENDING'" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+      </div>
+      <div class="payment-status-icon" x-show="status === 'FAILED'" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+      </div>
+
+      <h3 class="payment-status-message" x-text="message"></h3>
+
+      <dl class="payment-status-meta" x-show="orderId">
+        <div><dt>ID Transaksi</dt><dd x-text="orderId"></dd></div>
+        <div><dt>Jumlah suara</dt><dd x-text="votes + ' vote'"></dd></div>
+        <div><dt>Nama</dt><dd x-text="supporterName"></dd></div>
+      </dl>
+
+      <div class="payment-status-actions">
+        <button type="button" class="btn btn-primary payment-status-full" @click="close()" x-show="status === 'SUCCESS'">Selesai</button>
+        <button type="button" class="btn btn-secondary payment-status-full" @click="closeAndOpenVoteModal()" x-show="status !== 'SUCCESS'">Buka Halaman Vote</button>
+        <a class="btn btn-secondary payment-status-full" :href="helpUrl" target="_blank" rel="noopener" x-show="status !== 'SUCCESS'">Hubungi Bantuan</a>
+      </div>
+    </div>
+  </div>
+</div>
