@@ -268,6 +268,7 @@ function voteModal() {
                 return;
               }
               this.isNavigating = true;
+              this.close();
               // Jika navigasi gagal atau pengguna kembali, reset isNavigating agar tombol tidak stuck disabled.
               setTimeout(() => { this.isNavigating = false; }, 5000);
               window.location.href = url;
@@ -531,7 +532,50 @@ function voteModal() {
       this.order.token = token || storedToken;
       if (token) this.rememberOrder();
       await this.checkStatus();
+      if (this.order?.status === 'SUCCESS') {
+        this.close();
+        const eventName = this.event?.name || this.getEventNameFromTarget();
+        const teamName = this.team?.name || this.getTeamNameFromTarget();
+        const eventId = this.event?.id || this.getEventIdFromTarget();
+        const teamId = this.team?.id || this.getTeamIdFromTarget();
+        window.dispatchEvent(new CustomEvent('payment:status', {
+          detail: {
+            eventName: eventName,
+            teamName: teamName,
+            eventId: eventId,
+            teamId: teamId,
+            status: 'SUCCESS',
+            message: this.orderLabel,
+            orderId: this.order.id,
+            votes: this.order.votes,
+            supporterName: this.order.supporter_name,
+          }
+        }));
+        return;
+      }
       if (this.order?.status === 'PENDING') this.startPolling();
+    },
+
+    getEventNameFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.event?.name || '';
+        }
+      } catch (_) {}
+      return '';
+    },
+
+    getTeamNameFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.team?.name || '';
+        }
+      } catch (_) {}
+      return '';
     },
 
     get orderLabel() {
@@ -561,6 +605,112 @@ function voteModal() {
       const id = this.order?.id || '';
       const text = 'Halo, saya butuh bantuan untuk pesanan ' + id;
       return 'https://wa.me/6285602623817?text=' + encodeURIComponent(text);
+    },
+
+    getEventIdFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.event?.id || '';
+        }
+      } catch (_) {}
+      return '';
+    },
+
+    getTeamIdFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.team?.id || '';
+        }
+      } catch (_) {}
+      return '';
+    },
+  };
+}
+
+function paymentStatusModal() {
+  return {
+    open: false,
+    eventName: '',
+    teamName: '',
+    eventId: '',
+    teamId: '',
+    status: '',
+    message: '',
+    orderId: '',
+    votes: 0,
+    supporterName: '',
+    helpUrl: '',
+
+    init() {
+      window.addEventListener('payment:status', (e) => this.show(e.detail || {}));
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) this.close(); });
+    },
+
+    show({ eventName, teamName, eventId, teamId, status, message, orderId, votes, supporterName }) {
+      this.eventName = eventName || '';
+      this.teamName = teamName || '';
+      this.eventId = eventId || this.getEventIdFromTarget() || '';
+      this.teamId = teamId || this.getTeamIdFromTarget() || '';
+      this.status = status || '';
+      this.message = message || '';
+      this.orderId = orderId || '';
+      this.votes = Number(votes || 0);
+      this.supporterName = supporterName || '';
+      this.helpUrl = this.orderId ? 'https://wa.me/6285602623817?text=' + encodeURIComponent('Halo, saya butuh bantuan untuk pesanan ' + this.orderId) : '';
+      this.open = true;
+      document.body.style.overflow = 'hidden';
+    },
+
+    close() {
+      this.open = false;
+      document.body.style.overflow = '';
+      this.$nextTick(() => this.reset());
+    },
+
+    closeAndOpenVoteModal() {
+      this.close();
+      if (this.eventId && this.teamId) {
+        window.dispatchEvent(new CustomEvent('vote:open', { detail: { event: { id: this.eventId }, team: { id: this.teamId } } }));
+      }
+    },
+
+    reset() {
+      this.eventName = '';
+      this.teamName = '';
+      this.eventId = '';
+      this.teamId = '';
+      this.status = '';
+      this.message = '';
+      this.orderId = '';
+      this.votes = 0;
+      this.supporterName = '';
+      this.helpUrl = '';
+    },
+
+    getEventIdFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.event?.id || '';
+        }
+      } catch (_) {}
+      return '';
+    },
+
+    getTeamIdFromTarget() {
+      try {
+        const el = document.getElementById('vote-target-data');
+        if (el) {
+          const data = JSON.parse(el.textContent);
+          return data.team?.id || '';
+        }
+      } catch (_) {}
+      return '';
     },
   };
 }

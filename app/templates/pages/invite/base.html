@@ -73,6 +73,10 @@
     var el = document.getElementById('vote-target-data');
     if (!el) return;
     try { var data = JSON.parse(el.textContent); } catch (e) { return; }
-    window.dispatchEvent(new CustomEvent('vote:open', { detail: data }));
+    // Jangan buka modal vote saat kembali dari Duitku (ada param payment) - biarkan vote_modal.init() handle checkReturn
+    var params = new URLSearchParams(window.location.search);
+    if (!params.get('payment')) {
+      window.dispatchEvent(new CustomEvent('vote:open', { detail: data }));
+    }
   });
 </script>{% endif %}{% endblock %}
