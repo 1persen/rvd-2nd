@@ -16,26 +16,54 @@ async def get_team(session: AsyncSession, team_id: str) -> Optional[Team]:
     return await session.get(Team, team_id)
 
 
-async def list_teams(session: AsyncSession, event_id: str) -> Sequence[Team]:
+async def list_teams(
+    session: AsyncSession,
+    event_id: str,
+    limit: int = 50,
+    offset: int = 0,
+) -> Sequence[Team]:
     stmt = (
         select(Team)
         .where(Team.event_id == event_id, Team.deleted_at.is_(None))
         .order_by(Team.sort_order.asc(), Team.name.asc())
+        .limit(limit)
+        .offset(offset)
     )
     result = await session.execute(stmt)
     return result.scalars().all()
 
-async def list_all_with_events(session: AsyncSession, event_id: str | None = None):
+
+async def count_teams(session: AsyncSession, event_id: str) -> int:
+    stmt = select(func.count(Team.id)).where(Team.event_id == event_id, Team.deleted_at.is_(None))
+    result = await session.execute(stmt)
+    return result.scalar_one()
+
+async def list_all_with_events(
+    session: AsyncSession,
+    event_id: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+):
     stmt = (
         select(Team, Event.name)
         .join(Event, Event.id == Team.event_id)
         .where(Team.deleted_at.is_(None), Event.deleted_at.is_(None))
         .order_by(Event.created_at.desc(), Team.name.asc())
+        .limit(limit)
+        .offset(offset)
     )
     if event_id:
         stmt = stmt.where(Team.event_id == event_id)
     result = await session.execute(stmt)
     return result.all()
+
+
+async def count_all_with_events(session: AsyncSession, event_id: str | None = None) -> int:
+    stmt = select(func.count(Team.id)).where(Team.deleted_at.is_(None))
+    if event_id:
+        stmt = stmt.where(Team.event_id == event_id)
+    result = await session.execute(stmt)
+    return result.scalar_one()
 
 async def list_identity_rows(session: AsyncSession, event_id: str) -> Sequence[tuple[str, Optional[str], Optional[str]]]:
     """(name, school, education_level) of every non-deleted team in the event.

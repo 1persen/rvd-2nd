@@ -32,6 +32,9 @@ class VoteLog(TimestampMixin, UUIDMixin, Base):
     payment_amount: Mapped[int] = mapped_column(Integer, nullable=False)
     package_code: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     package_label: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    # Soft-reverse marker (refund): set when the linked payment is refunded.
+    # History is never deleted; consumers must treat reversed rows as revoked.
+    reversed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     payment: Mapped["Payment"] = relationship(back_populates="vote_logs")  # noqa: F821
     team: Mapped["Team"] = relationship(back_populates="vote_logs")  # noqa: F821

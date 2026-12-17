@@ -5,7 +5,7 @@ Soft-delete only; vote history must always remain intact.
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -38,3 +38,7 @@ class Team(TimestampMixin, SoftDeleteMixin, UUIDMixin, Base):
     event: Mapped["Event"] = relationship(back_populates="teams")  # noqa: F821
     payments: Mapped[list["Payment"]] = relationship(back_populates="team")  # noqa: F821
     vote_logs: Mapped[list["VoteLog"]] = relationship(back_populates="team")  # noqa: F821
+
+    __table_args__ = (
+        Index("ix_teams_event_deleted_sort_name", "event_id", "deleted_at", "sort_order", "name"),
+    )

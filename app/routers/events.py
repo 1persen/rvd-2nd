@@ -449,14 +449,26 @@ async def list_admin_teams(
     session: DbSession,
     _: AdminUserJwt,
     event_id: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    per_page: int = Query(default=50, ge=1, le=200),
 ):
-    rows = await team_repo.list_all_with_events(session, event_id)
+    offset = (page - 1) * per_page
+    rows = await team_repo.list_all_with_events(session, event_id, limit=per_page, offset=offset)
+    total = await team_repo.count_all_with_events(session, event_id)
     result = []
     for team, event_name in rows:
         item = TeamOut.model_validate(team).model_dump()
         item["event_name"] = event_name
         result.append(item)
-    return ok(result)
+    return ok(
+        {
+            "items": result,
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "total_pages": (total + per_page - 1) // per_page,
+        }
+    )
 
 
 # --- Admin: Team Excel import ----------------------------------------------

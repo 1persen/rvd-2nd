@@ -85,6 +85,13 @@ class Payment(TimestampMixin, UUIDMixin, Base):
     expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     creating_started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # Refund tracking (F1-2)
+    refund_status: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, index=True)
+    refund_amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    refund_reference: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    refunded_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    refund_note: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+
     team: Mapped["Team"] = relationship(back_populates="payments")  # noqa: F821
     vote_logs: Mapped[list["VoteLog"]] = relationship(back_populates="payment")  # noqa: F821
 
