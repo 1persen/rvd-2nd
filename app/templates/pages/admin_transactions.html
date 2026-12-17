@@ -17,7 +17,7 @@
             <h2 class="text-lg font-semibold text-gray-800">Semua Transaksi</h2>
             <div class="flex flex-wrap gap-2">
               <input type="text" id="search-query" placeholder="Cari invoice, nama, WA, team..." class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-              <select id="filter-status" onchange="loadTransactions()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <select id="filter-status" onchange="applyFilters()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="">Semua Status</option>
                 <option value="SUCCESS">Success</option>
                 <option value="PENDING">Pending</option>
@@ -26,10 +26,10 @@
                 <option value="CANCELED">Canceled</option>
                 <option value="review">Perlu diperiksa</option>
               </select>
-              <select id="filter-event" onchange="loadTransactions()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <select id="filter-event" onchange="applyFilters()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="">Semua Event</option>
               </select>
-              <button onclick="loadTransactions()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Search</button>
+              <button onclick="applyFilters()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Search</button>
             </div>
           </div>
         </div>
@@ -60,6 +60,14 @@
               </tbody>
             </table>
           </div>
+          <!-- PAGINATION (membawa filter aktif) -->
+          <div id="transactions-pagination" class="hidden flex items-center justify-between px-6 py-4 border-t border-gray-100">
+            <span id="page-info" class="text-sm text-gray-500"></span>
+            <div class="flex gap-2">
+              <button id="btn-prev-page" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">Sebelumnya</button>
+              <button id="btn-next-page" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">Berikutnya</button>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -84,6 +92,24 @@
   const esc = window.adminEscapeHTML;
   const API_BASE = '/api/v1';
   let allEvents = [];
+  let currentPage = 1;
+
+  // Toast notifikasi (feedback aksi resolve/bulk) — self-contained, tanpa dependensi.
+  function showToast(message, type) {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toast-container';
+      container.className = 'fixed bottom-6 right-6 z-50 flex flex-col gap-2';
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    const cls = type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-amber-500' : 'bg-green-600';
+    toast.className = cls + ' text-white text-sm px-4 py-3 rounded-lg shadow-lg max-w-xs';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
 
   function showId(el) {
     const e = document.getElementById(el);
@@ -154,14 +180,26 @@
       } else if (status) {
         params.push('status=' + encodeURIComponent(status));
       }
-      if (params.length) url += '?' + params.join('&');
+      // Pagination membawa filter aktif (tidak reset saat pindah halaman).
+      params.push('page=' + currentPage);
+      url += '?' + params.join('&');
 
       const data = await api(url);
       if (!data || !data.success) {
         throw new Error(data?.message || 'Gagal memuat transaksi');
       }
 
-      let payments = data.data || [];
+      // Persist filter + halaman aktif ke URL (refresh/back tetap di konteks yang sama).
+      if (window.history && window.history.replaceState) {
+        const usp = new URLSearchParams();
+        if (eventId) usp.set('event', eventId);
+        if (status) usp.set('status', status);
+        if (currentPage > 1) usp.set('page', String(currentPage));
+        const qs = usp.toString();
+        window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+      }
+
+      let payments = data.data?.items || [];
       if (query) {
         payments = payments.filter(function(p) {
           return (p.id && p.id.toLowerCase().indexOf(query) !== -1) ||
@@ -214,6 +252,8 @@
         }).join('');
       }
 
+      renderPagination(data.data || {});
+
       hideId('loading-state');
       showId('transactions-content');
     } catch (e) {
@@ -224,6 +264,23 @@
   }
 
 
+  // Render kontrol paginasi dari meta respons (page/total_pages/total).
+  function renderPagination(meta) {
+    const wrap = document.getElementById('transactions-pagination');
+    if (!wrap) return;
+    const total = meta.total || 0;
+    const totalPages = meta.total_pages || 0;
+    const page = meta.page || currentPage;
+    if (!totalPages || totalPages <= 1) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    document.getElementById('page-info').textContent = 'Halaman ' + page + ' dari ' + totalPages + ' (' + total + ' transaksi)';
+    document.getElementById('btn-prev-page').disabled = page <= 1;
+    document.getElementById('btn-next-page').disabled = page >= totalPages;
+  }
+
   // Aksi manual hanya dipanggil dari tombol yang dirender untuk baris needs_manual_review.
   async function resolvePayment(id, action) {
     const reason = window.prompt('Alasan...');
@@ -233,17 +290,43 @@
         method: 'POST',
         body: JSON.stringify({ action: action, reason: reason }),
       });
+      showToast('Transaksi ' + id + ' berhasil ' + (action === 'confirm_paid' ? 'ditandai lunas' : 'dibatalkan') + '.', 'success');
       await loadTransactions();
     } catch (e) {
-      hideId('loading-state');
-      document.getElementById('error-message').textContent = 'Gagal menyelesaikan transaksi: ' + e.message;
-      showId('error-state');
+      showToast('Gagal menyelesaikan transaksi ' + id + ': ' + e.message, 'error');
     }
   }
 
 
   window.loadTransactions = loadTransactions;
   window.resolvePayment = resolvePayment;
+
+  // Ganti filter selalu reset ke halaman 1, lalu muat ulang.
+  window.applyFilters = function() {
+    currentPage = 1;
+    return loadTransactions();
+  };
+
+  // Pindah halaman tanpa kehilangan filter aktif.
+  document.getElementById('btn-prev-page').addEventListener('click', function() {
+    if (currentPage > 1) { currentPage--; loadTransactions(); }
+  });
+  document.getElementById('btn-next-page').addEventListener('click', function() {
+    currentPage++; loadTransactions();
+  });
+
+  // Restore filter + halaman dari URL (persist lintas refresh/back).
+  (function restoreFromUrl() {
+    if (typeof URLSearchParams === 'undefined' || !window.location || !window.location.search) return;
+    const usp = new URLSearchParams(window.location.search);
+    const status = usp.get('status');
+    const event = usp.get('event');
+    const page = parseInt(usp.get('page'), 10);
+    if (status) document.getElementById('filter-status').value = status;
+    if (event) document.getElementById('filter-event').value = event;
+    if (page >= 1) currentPage = page;
+  })();
+
   loadEvents().then(function() {
     return loadTransactions();
   });
