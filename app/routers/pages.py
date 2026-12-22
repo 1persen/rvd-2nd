@@ -382,6 +382,24 @@ async def admin_audit_logs(request: Request, session: AsyncSession = Depends(get
     )
 
 
+@router.get("/admin/webhook-logs")
+async def admin_webhook_logs(request: Request, session: AsyncSession = Depends(get_db)):
+    return templates.TemplateResponse(
+        request,
+        "pages/admin_webhook_logs.html",
+        {},
+    )
+
+
+@router.get("/admin/supporters")
+async def admin_supporters(request: Request, session: AsyncSession = Depends(get_db)):
+    return templates.TemplateResponse(
+        request,
+        "pages/admin_supporters.html",
+        {},
+    )
+
+
 @router.get("/admin/leaderboard")
 async def admin_leaderboard(request: Request, session: AsyncSession = Depends(get_db)):
     event = await _get_event_by_id_or_active(session)

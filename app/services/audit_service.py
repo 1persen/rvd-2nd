@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.jwt import decode_access_token
 from app.enums.audit_actor import AuditActor
 from app.repositories import audit_log as audit_repo
+from app.repositories.audit_log import classify  # noqa: F401 — re-export (F1-4)
 
 
 async def record(

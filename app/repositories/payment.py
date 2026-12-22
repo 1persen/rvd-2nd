@@ -50,15 +50,30 @@ async def list_payments(
     session: AsyncSession,
     event_id: Optional[str] = None,
     status: Optional[PaymentStatus] = None,
-    limit: int = 100,
+    limit: int = 50,
+    offset: int = 0,
 ) -> Sequence[Payment]:
-    stmt = select(Payment).order_by(Payment.created_at.desc()).limit(limit)
+    stmt = select(Payment).order_by(Payment.created_at.desc()).limit(limit).offset(offset)
     if event_id:
         stmt = stmt.where(Payment.event_id == event_id)
     if status:
         stmt = stmt.where(Payment.status == status)
     result = await session.execute(stmt)
     return result.scalars().all()
+
+
+async def count_payments(
+    session: AsyncSession,
+    event_id: Optional[str] = None,
+    status: Optional[PaymentStatus] = None,
+) -> int:
+    stmt = select(func.count(Payment.id))
+    if event_id:
+        stmt = stmt.where(Payment.event_id == event_id)
+    if status:
+        stmt = stmt.where(Payment.status == status)
+    result = await session.execute(stmt)
+    return result.scalar_one()
 
 
 async def list_successful_payments(
