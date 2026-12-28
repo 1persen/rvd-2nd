@@ -149,19 +149,21 @@ def contrast_ratio(first: str, second: str) -> float:
 
 
 def _validate_contrast(theme: dict) -> None:
-    text = theme["text_color"]
+    # Human-readable pairs: (field label to fix, pair field, other field, minimum).
     checks = [
-        ("text_color terhadap background_color", text, theme["background_color"], 4.5),
-        ("text_color terhadap gradient_start", text, theme["gradient_start"], 4.5),
-        ("text_color terhadap gradient_end", text, theme["gradient_end"], 4.5),
-        ("button_text_color terhadap primary_color", theme["button_text_color"], theme["primary_color"], 4.5),
-        ("primary_color terhadap secondary_color", theme["primary_color"], theme["secondary_color"], 3.0),
+        ("Warna teks", "text_color", "background_color", "Warna dasar", 4.5),
+        ("Warna teks", "text_color", "gradient_start", "Gradien awal", 4.5),
+        ("Warna teks", "text_color", "gradient_end", "Gradien akhir", 4.5),
+        ("Teks tombol", "button_text_color", "primary_color", "Aksen utama", 4.5),
+        ("Aksen utama", "primary_color", "secondary_color", "Warna sekunder", 3.0),
     ]
-    for label, first, second, minimum in checks:
-        ratio = contrast_ratio(first, second)
+    for fix_label, first_key, second_key, other_label, minimum in checks:
+        ratio = contrast_ratio(theme[first_key], theme[second_key])
         if ratio < minimum:
             raise ValueError(
-                f"Kontras {label} terlalu rendah ({ratio:.2f}:1, minimal {minimum}:1)"
+                f"'{fix_label}' kurang kontras dengan '{other_label}' "
+                f"({ratio:.1f}:1, minimal {minimum}:1). "
+                f"Pilih '{fix_label}' yang jauh lebih terang/gelap dari '{other_label}'."
             )
 
 

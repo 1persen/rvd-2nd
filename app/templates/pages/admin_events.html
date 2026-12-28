@@ -155,7 +155,11 @@
             <div><label for="theme-primary-color" class="block text-sm font-medium text-gray-700 mb-1">Aksen utama</label><input type="color" id="theme-primary-color" class="h-10 w-full border border-gray-300 rounded-lg"></div>
             <div><label for="theme-secondary-color" class="block text-sm font-medium text-gray-700 mb-1">Warna sekunder</label><input type="color" id="theme-secondary-color" class="h-10 w-full border border-gray-300 rounded-lg"></div>
             <div><label for="theme-text-color" class="block text-sm font-medium text-gray-700 mb-1">Warna teks</label><input type="color" id="theme-text-color" class="h-10 w-full border border-gray-300 rounded-lg"></div>
-            <div><label for="theme-button-text-color" class="block text-sm font-medium text-gray-700 mb-1">Teks tombol</label><input type="color" id="theme-button-text-color" class="h-10 w-full border border-gray-300 rounded-lg"></div>
+            <div><label for="theme-button-text-color" class="block text-sm font-medium text-gray-700 mb-1">Teks tombol <span class="text-xs text-gray-400">(otomatis)</span></label><input type="color" id="theme-button-text-color" class="h-10 w-full border border-gray-300 rounded-lg"></div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Pratinjau tombol <span id="button-contrast-badge" class="text-xs font-bold"></span></label>
+              <button id="button-preview" type="button" class="w-full h-10 rounded-lg text-sm font-bold cursor-default select-none">Dukung Sekarang</button>
+            </div>
             <div>
               <label for="theme-overlay" class="block text-sm font-medium text-gray-700 mb-1">Kegelapan overlay gambar <span id="theme-overlay-value" class="text-gray-400">45%</span></label>
               <input type="range" id="theme-overlay" min="0" max="85" step="1" class="w-full">
@@ -382,6 +386,7 @@
     document.getElementById('theme-overlay-value').textContent = overlay + '%';
     document.getElementById('theme-show-countdown').checked = t.show_countdown !== false;
     document.getElementById('theme-show-participants').checked = t.show_participants !== false;
+    updateButtonPreview();
   }
 
   function readTheme() {
@@ -430,6 +435,67 @@
   document.getElementById('theme-overlay').addEventListener('input', function() {
     document.getElementById('theme-overlay-value').textContent = this.value + '%';
   });
+
+  // --- Auto-contrast: pick best readable text color for a given background ---
+  function _hexToRgb(hex) {
+    var raw = (hex || '').replace('#', '');
+    if (raw.length !== 6) return null;
+    return [parseInt(raw.slice(0, 2), 16), parseInt(raw.slice(2, 4), 16), parseInt(raw.slice(4, 6), 16)];
+  }
+  function _channel(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function _luminance(hex) {
+    var rgb = _hexToRgb(hex);
+    if (!rgb) return 0;
+    return 0.2126 * _channel(rgb[0]) + 0.7152 * _channel(rgb[1]) + 0.0722 * _channel(rgb[2]);
+  }
+  function _contrast(a, b) {
+    var la = _luminance(a), lb = _luminance(b);
+    var light = Math.max(la, lb), dark = Math.min(la, lb);
+    return (light + 0.05) / (dark + 0.05);
+  }
+  // Returns the color (from a palette) with highest contrast against `bg`.
+  function autoContrast(bg) {
+    var palette = ['#FFFFFF', '#172B32', '#FDFAF5', '#0D1117'];
+    var best = '#FFFFFF', bestRatio = 0;
+    for (var i = 0; i < palette.length; i++) {
+      var r = _contrast(bg, palette[i]);
+      if (r > bestRatio) { best = palette[i]; bestRatio = r; }
+    }
+    return best;
+  }
+
+  // Live button preview
+  function updateButtonPreview() {
+    var primary = document.getElementById('theme-primary-color').value;
+    var btnText = document.getElementById('theme-button-text-color').value;
+    var preview = document.getElementById('button-preview');
+    if (preview) {
+      preview.style.backgroundColor = primary;
+      preview.style.color = btnText;
+    }
+    var ratio = _contrast(primary, btnText);
+    var badge = document.getElementById('button-contrast-badge');
+    if (badge) {
+      badge.textContent = ratio.toFixed(1) + ':1' + (ratio >= 4.5 ? ' ✓' : ' ⚠');
+      badge.style.color = ratio >= 4.5 ? '#16a34a' : '#dc2626';
+    }
+  }
+
+  document.getElementById('theme-primary-color').addEventListener('input', function() {
+    document.getElementById('theme-button-text-color').value = autoContrast(this.value);
+    updateButtonPreview();
+  });
+  document.getElementById('theme-button-text-color').addEventListener('input', function() {
+    updateButtonPreview();
+  });
+  // Auto text color when background changes
+  ['theme-background-color', 'theme-gradient-start', 'theme-gradient-end'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', function() {
+      var bg = document.getElementById('theme-background-color').value;
+      document.getElementById('theme-text-color').value = autoContrast(bg);
+    });
+  });
+  updateButtonPreview();
 
   ASSET_SLOTS.filter(function(slot) { return slot !== 'ornament' && slot !== 'font'; }).forEach(function(slot) {
     document.getElementById('asset-' + slot).addEventListener('change', function() {
