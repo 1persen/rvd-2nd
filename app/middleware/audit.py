@@ -24,6 +24,8 @@ _SKIP_PATHS = (
     "/api/v1/payments/webhook",
     "/api/v1/payments/duitku/callback",
     "/api/v1/admin/events/preview",
+    "/api/v1/auth/admin/login",
+    "/api/v1/auth/admin/refresh",
 )
 # Import preview parses an uploaded file without writing anything; the confirm
 # endpoint is audited explicitly (action team.import) with counts + hash only.

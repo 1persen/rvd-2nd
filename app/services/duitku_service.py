@@ -334,14 +334,6 @@ async def check_transaction_status(
     merchant_code: Optional[str] = None,
     api_key: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Verifikasi status transaksi melalui endpoint transactionStatus Duitku.
-
-    Digunakan untuk rekonsiliasi saat inquiry timeout atau gagal. Tidak dianggap
-    bukti pembayaran sukses hanya karena HTTP 200; status bisnis dalam respons
-    harus dipetakan oleh pemanggil.
-
-    Tidak mencatat API key, signature lengkap, atau informasi sensitif ke log.
-    """
     merchant_code = merchant_code or settings.DUITKU_MERCHANT_CODE
     api_key = api_key or settings.DUITKU_API_KEY
 
@@ -408,3 +400,128 @@ async def check_transaction_status(
         raise ValueError("Duitku transactionStatus response is not a JSON object")
 
     return result
+
+
+async def create_refund(
+    *,
+    merchant_order_id: str,
+    amount: int,
+    reason: str,
+    merchant_code: Optional[str] = None,
+    api_key: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Buat refund melalui Duitku API.
+
+    Endpoint: POST /v2/refund
+    Signature: HMAC-SHA256(merchantCode + merchantOrderId + amount + datetime, apiKey)
+    """
+    merchant_code = merchant_code or settings.DUITKU_MERCHANT_CODE
+    api_key = api_key or settings.DUITKU_API_KEY
+
+    if not merchant_code or not api_key:
+        raise ValueError("Duitku merchant code or API key not configured")
+
+    datetime_str = time.strftime("%Y-%m-%d %H:%M:%S")
+    signature = hmac.new(
+        api_key.encode("utf-8"),
+        f"{merchant_code}{merchant_order_id}{amount}{datetime_str}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+    payload: Dict[str, Any] = {
+        "merchantCode": merchant_code,
+        "merchantOrderId": merchant_order_id,
+        "amount": amount,
+        "reason": reason,
+        "datetime": datetime_str,
+        "signature": signature,
+    }
+
+    url = f"{_get_base_url()}/v2/refund"
+    start = time.monotonic()
+    try:
+        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+            response = await client.post(url, json=payload)
+    except httpx.TimeoutException as exc:
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund timeout for order %s (elapsed=%.2fs)",
+            merchant_order_id, elapsed,
+        )
+        raise DuitkuUncertain("timeout", type(exc).__name__) from exc
+    except httpx.HTTPError as exc:
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund transport error for order %s (elapsed=%.2fs): %s",
+            merchant_order_id, elapsed, type(exc).__name__,
+        )
+        raise DuitkuUncertain("transport", type(exc).__name__) from exc
+
+    status = response.status_code
+    try:
+        result = response.json()
+    except (ValueError, TypeError):
+        result = None
+
+    if status >= 500:
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund http_5xx for order %s (status=%s, elapsed=%.2fs)",
+            merchant_order_id, status, elapsed,
+        )
+        raise DuitkuUncertain("http_5xx", f"status={status}")
+    if status == 429:
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund rate limited for order %s (elapsed=%.2fs)",
+            merchant_order_id, elapsed,
+        )
+        raise DuitkuUncertain("transport", "rate_limited")
+    if status >= 400:
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund HTTP error for order %s (status=%s, elapsed=%.2fs)",
+            merchant_order_id, status, elapsed,
+        )
+        if isinstance(result, dict) and (result.get("statusCode") or result.get("Message")):
+            raise DuitkuRejected(
+                str(result.get("statusMessage") or result.get("Message") or "").strip(),
+                str(result.get("statusCode") or "") or None,
+            )
+        raise DuitkuUncertain("transport", f"status={status}")
+    if not isinstance(result, dict):
+        elapsed = time.monotonic() - start
+        logger.warning(
+            "Duitku refund malformed for order %s (elapsed=%.2fs): non_object",
+            merchant_order_id, elapsed,
+        )
+        raise DuitkuUncertain("malformed", "non_object")
+
+    elapsed = time.monotonic() - start
+    status_code = result.get("statusCode")
+    refund_reference = result.get("reference") or result.get("refundReference")
+    logger.info(
+        "Duitku refund for order %s (statusCode=%s, reference=%s, elapsed=%.2fs)",
+        merchant_order_id, status_code, refund_reference, elapsed,
+    )
+
+    if status_code == "00":
+        if not refund_reference:
+            logger.warning(
+                "Duitku refund malformed for order %s: success without reference",
+                merchant_order_id,
+            )
+            raise DuitkuUncertain("malformed", "success_without_reference")
+        return result
+
+    if status_code:
+        logger.warning(
+            "Duitku refund rejected for order %s: %s",
+            merchant_order_id, result,
+        )
+        raise DuitkuRejected(
+            str(result.get("statusMessage") or result.get("Message") or "").strip(),
+            str(status_code),
+        )
+
+    raise DuitkuUncertain("malformed", "no_status_code")

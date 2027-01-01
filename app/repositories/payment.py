@@ -50,15 +50,30 @@ async def list_payments(
     session: AsyncSession,
     event_id: Optional[str] = None,
     status: Optional[PaymentStatus] = None,
-    limit: int = 100,
+    limit: int = 50,
+    offset: int = 0,
 ) -> Sequence[Payment]:
-    stmt = select(Payment).order_by(Payment.created_at.desc()).limit(limit)
+    stmt = select(Payment).order_by(Payment.created_at.desc()).limit(limit).offset(offset)
     if event_id:
         stmt = stmt.where(Payment.event_id == event_id)
     if status:
         stmt = stmt.where(Payment.status == status)
     result = await session.execute(stmt)
     return result.scalars().all()
+
+
+async def count_payments(
+    session: AsyncSession,
+    event_id: Optional[str] = None,
+    status: Optional[PaymentStatus] = None,
+) -> int:
+    stmt = select(func.count(Payment.id))
+    if event_id:
+        stmt = stmt.where(Payment.event_id == event_id)
+    if status:
+        stmt = stmt.where(Payment.status == status)
+    result = await session.execute(stmt)
+    return result.scalar_one()
 
 
 async def list_successful_payments(
@@ -268,3 +283,29 @@ async def expire_old_pendings_by_phone_and_event(
     )
     result = await session.execute(stmt)
     return result.rowcount
+
+
+def select_pending_duitku_candidates(
+    session: AsyncSession, limit: int = 50, since: Optional[datetime] = None
+):
+    """SQLAlchemy statement to select Duitku PENDING payments needing reconciliation.
+
+    Returns payments that:
+    - Have DUITKU gateway
+    - Are in PENDING status
+    - Have _inquiry_state in ('unknown', 'creating')
+    - Created after `since` datetime
+
+    Note: `_inquiry_state` is JSON in duitku_payload column, filtered in Python
+    after fetching candidates (cheap index scan on payment_gateway, status, created_at).
+    """
+    stmt = (
+        select(Payment)
+        .where(Payment.payment_gateway == PaymentGateway.DUITKU)
+        .where(Payment.status == PaymentStatus.PENDING)
+        .order_by(Payment.created_at.asc())
+        .limit(limit)
+    )
+    if since is not None:
+        stmt = stmt.where(Payment.created_at >= since)
+    return stmt

@@ -25,6 +25,7 @@ class Event(TimestampMixin, SoftDeleteMixin, UUIDMixin, Base):
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     slug: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, unique=True, index=True)
     category: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, index=True)
+    categories: Mapped[Optional[list[str]]] = mapped_column(JSON, nullable=True)
     banner_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     # Presentation is additive: old rows get the classic template and {} theme.
     # SQLite dev databases keep working through the JSON variant.

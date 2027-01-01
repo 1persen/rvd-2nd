@@ -5,6 +5,7 @@ refuses to run unless DATABASE_URL points at a disposable database whose name
 ends in "test" (e.g. postgresql+asyncpg://user@localhost/web_voting_test).
 """
 import os
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -22,6 +23,7 @@ from app.core.config import settings  # noqa: E402
 from app.core.database import async_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.event import EventStatus  # noqa: E402
+from app.seeds.admin import seed_admin  # noqa: E402
 from app.services import event_service  # noqa: E402
 
 _db_name = Path(urlsplit(settings.DATABASE_URL).path).name.removesuffix(".db")
@@ -34,6 +36,15 @@ if not _db_name.endswith("test"):
 # pytest-asyncio gives every test its own event loop; a pooled asyncpg
 # connection from one loop breaks in the next. No pooling in tests.
 async_session.configure(bind=create_async_engine(settings.DATABASE_URL, poolclass=NullPool))
+
+
+@pytest_asyncio.fixture(scope="function")
+async def admin_credentials():
+    """Create a unique admin user and return (email, password)."""
+    email = f"admin-{uuid.uuid4().hex[:8]}@test.local"
+    password = uuid.uuid4().hex
+    await seed_admin(email, password)
+    return email, password
 
 
 @pytest.fixture(autouse=True)

@@ -19,6 +19,8 @@ function previewHarness() {
     checked: false,
     disabled: false,
     files: [],
+    // Inline script tema menyetel preview.style.backgroundColor/color.
+    style: {},
     classList: { add() {}, remove() {}, toggle() {} },
     addEventListener() {},
     removeAttribute() {},

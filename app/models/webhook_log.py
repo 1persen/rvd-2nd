@@ -34,3 +34,10 @@ class WebhookLog(TimestampMixin, UUIDMixin, Base):
     )
     processed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    # Admin "Retry Aman" bookkeeping (F1-3).
+    retry_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    next_retry_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

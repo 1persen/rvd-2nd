@@ -25,7 +25,7 @@ from enum import Enum
 from typing import Optional
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,14 +37,18 @@ from app.enums.payment_status import PaymentStatus
 from app.models.payment import Payment
 from app.models.event import Event
 from app.models.team import Team
+from app.models.vote_log import VoteLog
 from app.repositories import payment as payment_repo
 from app.repositories import team as team_repo
 from app.repositories import vote_log as vote_log_repo
 from app.repositories import webhook_log as webhook_log_repo
 from app.schemas.payment import PaymentCreate, PaymentOut
 from app.services import event_service
+from app.services import audit_service
 from app.services.midtrans_service import verify_signature as midtrans_verify_signature
 from app.services import duitku_service
+from app.services.duitku_service import DuitkuRejected, DuitkuUncertain
+from app.services.leaderboard_service import refresh_team_ranks
 from app.services.vote_service import process_successful_payment
 from app.utils import new_id
 
@@ -100,6 +104,14 @@ class PaymentNotFound(PaymentError):
 
 class PaymentUnavailable(PaymentError):
     """The payment gateway is unconfigured or temporarily unavailable."""
+
+
+class RefundError(PaymentError):
+    """Raised for refund-specific business errors."""
+
+
+class RefundUncertain(RefundError):
+    """Duitku refund outcome unknown (timeout/5xx) — needs reconciliation."""
 
 
 def status_token(payment_id: str) -> str:
@@ -1036,3 +1048,142 @@ async def simulate_payment_status(
         await session.flush()
 
     return payment
+
+
+# ---------------------------------------------------------------------------
+# Admin-initiated refund (F1-2)
+# Flow: user minta via WhatsApp → admin cek dashboard → admin eksekusi refund
+# di Duitku → status + vote rollback + audit log.
+# ---------------------------------------------------------------------------
+
+# refund_status values stored on payments.refund_status
+REFUND_PENDING = "PENDING"        # dikirim ke Duitku, hasil belum pasti
+REFUND_SUCCESS = "SUCCESS"        # Duitku mengonfirmasi refund
+REFUND_FAILED = "FAILED"          # Duitku menolak refund
+
+
+async def admin_refund_payment(
+    session: AsyncSession,
+    payment_id: str,
+    *,
+    amount: Optional[int] = None,
+    note: Optional[str] = None,
+    request=None,
+) -> Payment:
+    """Refund satu payment melalui Duitku, lalu tarik balik vote-nya.
+
+    Aturan:
+    - hanya payment dengan status SUCCESS yang bisa di-refund
+    - satu payment hanya boleh di-refund sekali (idempotency guard)
+    - nominal default = amount penuh; partial refund ≤ amount
+    - vote_log tidak pernah dihapus (immutable history): ditandai reversed_at
+      dan team.total_votes/supporter_count dikurangi, lalu rank di-refresh
+    - Duitku menolak → refund_status=FAILED, tidak ada perubahan vote
+    - Duitku tidak pasti (timeout/5xx) → refund_status=PENDING; vote BELUM
+      ditarik sampai rekonsiliasi mengonfirmasi
+    """
+    payment = await payment_repo.get_payment(session, payment_id, for_update=True)
+    if not payment:
+        raise PaymentNotFound("Invoice tidak ditemukan")
+
+    if payment.status != PaymentStatus.SUCCESS:
+        raise RefundError("Hanya invoice yang sudah dibayar yang dapat di-refund")
+    if payment.refund_status in (REFUND_PENDING, REFUND_SUCCESS):
+        raise RefundError("Refund untuk invoice ini sudah pernah diajukan")
+
+    refund_amount = amount if amount is not None else payment.amount
+    if refund_amount <= 0 or refund_amount > payment.amount:
+        raise RefundError("Nominal refund tidak valid")
+
+    merchant_order_id = payment.duitku_merchant_order_id
+    if not merchant_order_id:
+        raise RefundError("Invoice tidak memiliki referensi order Duitku")
+
+    payment.refund_status = REFUND_PENDING
+    payment.refund_note = note
+    await session.flush()
+
+    try:
+        result = await duitku_service.create_refund(
+            merchant_order_id=merchant_order_id,
+            amount=refund_amount,
+            reason=note or "Admin refund",
+        )
+    except DuitkuRejected as exc:
+        payment.refund_status = REFUND_FAILED
+        await session.flush()
+        await audit_service.record(
+            session,
+            action="payment.refund.rejected",
+            request=request,
+            entity_type="payment",
+            entity_id=payment.id,
+            detail={
+                "amount": refund_amount,
+                "reason_code": getattr(exc, "code", None),
+                "reason_message": str(exc),
+            },
+        )
+        raise RefundError(f"Duitku menolak refund: {exc}") from exc
+    except DuitkuUncertain as exc:
+        # Hasil tidak pasti: biarkan PENDING supaya direkonsiliasi; vote belum
+        # ditarik karena refund belum pasti sukses.
+        await session.flush()
+        await audit_service.record(
+            session,
+            action="payment.refund.uncertain",
+            request=request,
+            entity_type="payment",
+            entity_id=payment.id,
+            detail={"amount": refund_amount, "phase": getattr(exc, "phase", None)},
+        )
+        raise RefundUncertain(
+            "Status refund tidak pasti (timeout/gangguan Duitku). "
+            "Invoice berstatus PENDING dan akan direkonsiliasi."
+        ) from exc
+
+    # Sukses: finalisasi refund + tarik vote.
+    now = datetime.now(timezone.utc)
+    payment.refund_status = REFUND_SUCCESS
+    payment.refund_amount = refund_amount
+    payment.refund_reference = result.get("reference") or result.get("refundReference")
+    payment.refunded_at = now
+    await session.flush()
+
+    await _reverse_vote_log(session, payment, now)
+    await session.flush()
+
+    await audit_service.record(
+        session,
+        action="payment.refund.success",
+        request=request,
+        entity_type="payment",
+        entity_id=payment.id,
+        detail={
+            "amount": refund_amount,
+            "reference": payment.refund_reference,
+            "note": note,
+        },
+    )
+    await session.flush()
+    return payment
+
+
+async def _reverse_vote_log(session: AsyncSession, payment: Payment, now) -> None:
+    """Tandai vote_log sebagai reversed dan kurangi total vote team."""
+    vote_log = (
+        await session.execute(select(VoteLog).where(VoteLog.payment_id == payment.id))
+    ).scalar_one_or_none()
+    if not vote_log or vote_log.reversed_at is not None:
+        return
+
+    vote_log.reversed_at = now
+    await session.execute(
+        update(Team)
+        .where(Team.id == payment.team_id)
+        .values(
+            total_votes=Team.total_votes - vote_log.votes,
+            supporter_count=Team.supporter_count - 1,
+        )
+    )
+    await refresh_team_ranks(session, payment.event_id)

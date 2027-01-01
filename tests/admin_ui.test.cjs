@@ -7,7 +7,9 @@ for (const [page, handler] of [['transactions', 'loadTransactions'], ['audit_log
   test(`${page} filters can invoke their page handler`, () => {
     const html = fs.readFileSync(`app/templates/pages/admin_${page}.html`, 'utf8');
     const context = vm.createContext({window: {adminEscapeHTML: value => String(value ?? "")}, localStorage: {getItem: () => ''},
-      document: {getElementById: () => ({value: '', classList: {add() {}, remove() {}}})},
+      // Halaman admin kini mengikat event pagination di top-level script, jadi stub elemen
+      // minimal harus punya addEventListener agar inline script selesai dievaluasi.
+      document: {getElementById: () => ({value: '', textContent: '', disabled: false, classList: {add() {}, remove() {}}, addEventListener() {}})},
       fetch: () => new Promise(() => {})});
     vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
     assert.equal(typeof context.window[handler], 'function');
