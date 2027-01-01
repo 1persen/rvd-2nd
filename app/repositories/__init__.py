@@ -5,6 +5,7 @@ from app.repositories import (  # noqa: F401
     payment as payment_repo,
     queue as queue_repo,
     system_settings as system_settings_repo,
+    supporter as supporter_repo,
     team as team_repo,
     user as user_repo,
     vote_log as vote_log_repo,
