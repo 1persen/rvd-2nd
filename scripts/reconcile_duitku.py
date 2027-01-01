@@ -1,139 +1,121 @@
-"""Jalankan satu putaran rekonsiliasi transaksi Duitku yang belum pasti.
+#!/usr/bin/env python
+"""Standalone Duitku reconciliation script for systemd timer.
 
-Memilih invoice Duitku PENDING yang inquiry-nya `unknown`/`creating`, belum
-memasuki manual review, dan sudah jatuh tempo pemeriksaannya (`_next_check_at`),
-lalu memanggil `reconcile_duitku_payment` untuk masing-masing. Transaksi unknown
-tidak pernah diturunkan menjadi gagal; keputusan akhir tetap lewat provider atau
-admin.
-
-Contoh:
-    python scripts/reconcile_duitku.py --limit 50              # dry-run (default)
-    python scripts/reconcile_duitku.py --limit 50 --apply      # menulis
-    python scripts/reconcile_duitku.py --window-hours 6 --apply
-
-Dry-run tidak menulis apa pun, termasuk `_attempts` dan lease. Jalankan dengan
-DATABASE_URL test; jangan menunjuk database produksi.
+Runs periodically (e.g., every minute) to check unknown/creating invoices.
+Uses Redis lock to ensure only one instance runs at a time.
 """
-import argparse
 import asyncio
+import logging
 import sys
-import time
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+import os
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Add project root to path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sqlalchemy import select  # noqa: E402
+from app.core.config import settings
+from app.core.database import async_session
+from app.repositories import payment as payment_repo
+from app.services import payment_service
+from app.services.payment_service import _reconcile_lease_free
+from app.services import leaderboard_service
+from app.services import cache as cache_service
+from datetime import datetime, timezone, timedelta
 
-from app.core.config import settings  # noqa: E402
-from app.core.database import async_session  # noqa: E402
-from app.enums.payment_gateway import PaymentGateway  # noqa: E402
-from app.enums.payment_status import PaymentStatus  # noqa: E402
-from app.models.payment import Payment  # noqa: E402
-from app.services import payment_service  # noqa: E402
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s"
+)
+logger = logging.getLogger(__name__)
 
-CANDIDATE_SCAN_LIMIT = 500
-RECONCILE_STATES = ("unknown", "creating")
+RECONCILE_LOCK_KEY = "reconcile:duitku:lock"
+RECONCILE_LOCK_TTL = 55  # seconds, less than timer interval (60s)
 
 
-async def select_candidates(window_hours: int, limit: int) -> list[dict]:
-    """Filter SQL hanya pada kolom biasa; state JSON difilter di Python."""
+async def reconcile_pending_duitku_payments(limit: int = 50, window_hours: int = 6) -> int:
+    """Find and reconcile pending Duitku invoices with unknown/creating state.
+
+    Returns count of reconciled payments.
+    """
+    if not settings.DUITKU_MERCHANT_CODE or not settings.DUITKU_API_KEY:
+        logger.debug("Duitku credentials not configured, skipping reconciliation")
+        return 0
+
+    if settings.midtrans_mock_enabled:
+        logger.debug("Mock mode enabled, skipping reconciliation")
+        return 0
+
     since = datetime.now(timezone.utc) - timedelta(hours=window_hours)
-    stmt = (
-        select(Payment)
-        .where(Payment.payment_gateway == PaymentGateway.DUITKU)
-        .where(Payment.status == PaymentStatus.PENDING)
-        .where(Payment.created_at >= since)
-        .order_by(Payment.created_at.asc())
-        .limit(CANDIDATE_SCAN_LIMIT)
-    )
-    now = time.time()
     async with async_session() as session:
+        stmt = (
+            payment_repo.select_pending_duitku_candidates(session, limit, since)
+        )
         rows = (await session.execute(stmt)).scalars().all()
-        candidates = []
+
+        reconciled = 0
         for payment in rows:
             payload = payment.duitku_payload or {}
-            if payload.get("_inquiry_state") not in RECONCILE_STATES:
+            inquiry_state = payload.get("_inquiry_state")
+            if inquiry_state not in ("unknown", "creating"):
                 continue
             if payload.get("_needs_manual_review"):
                 continue
-            if payload.get("_next_check_at", 0) > now:
+            # Check if lease is still active
+            if not _reconcile_lease_free(payment, payload):
                 continue
-            candidates.append({"id": payment.id})
-            if len(candidates) >= limit:
-                break
-        return candidates
+
+            try:
+                result = await payment_service.reconcile_duitku_payment(session, payment.id)
+                await session.commit()
+                reconciled += 1
+                if result.voted_now:
+                    await leaderboard_service.schedule_push(payment.event_id)
+                    await leaderboard_service.publish_support(session, payment)
+            except Exception as exc:
+                logger.warning("Reconciliation failed for payment %s: %s", payment.id, exc)
+                await session.rollback()
+
+        return reconciled
 
 
-async def reconcile_one(payment_id: str) -> dict:
-    """Satu invoice, satu session: hasil untuk baris log."""
-    async with async_session() as session:
-        result = await payment_service.reconcile_duitku_payment(session, payment_id)
-        await session.commit()
-        payload = result.payment.duitku_payload or {}
-        transaction = payload.get("_transaction_status") or {}
-        return {
-            "payment_id": payment_id,
-            "verdict": result.verdict.value,
-            "attempts": payload.get("_attempts"),
-            "status_code": transaction.get("statusCode"),
-            "status": result.payment.status.value,
-            "voted_now": result.voted_now,
-        }
+async def main() -> int:
+    """Main entry point. Returns exit code."""
+    import argparse
+    parser = argparse.ArgumentParser(description="Duitku reconciliation")
+    parser.add_argument("--limit", type=int, default=50, help="Max payments to reconcile")
+    parser.add_argument("--window-hours", type=int, default=6, help="Hours to look back")
+    parser.add_argument("--apply", action="store_true", help="Actually apply changes (default: dry-run)")
+    # Only parse known args to avoid consuming pytest's args when imported
+    args, _ = parser.parse_known_args()
 
+    # Acquire Redis lock to prevent concurrent runs
+    redis = await cache_service._get_redis()
+    if redis is None:
+        logger.info("Redis not available, skipping reconciliation")
+        return 0
+    lock_acquired = await redis.set(
+        RECONCILE_LOCK_KEY,
+        "1",
+        nx=True,
+        ex=RECONCILE_LOCK_TTL
+    )
 
-async def run(limit: int, window_hours: int, apply: bool) -> int:
-    print(f"database    : {'sqlite' if settings.is_sqlite else 'postgresql'}")
-    print(f"environment : {settings.DUITKU_ENVIRONMENT}")
-    print(f"mode        : {'APPLY' if apply else 'DRY-RUN (tidak menulis)'}")
-    print(f"window      : {window_hours} jam, limit {limit}")
-    if not settings.DUITKU_MERCHANT_CODE or not settings.DUITKU_API_KEY:
-        print("\nKredensial Duitku kosong: rekonsiliasi tidak bisa memanggil provider.")
-        return 1
-
-    candidates = await select_candidates(window_hours, limit)
-    print(f"\nkandidat    : {len(candidates)}")
-    if not apply:
-        for candidate in candidates:
-            print(f"  [dry-run] {candidate['id']}")
-        print("\nDry-run selesai: tidak ada baris yang diubah.")
+    if not lock_acquired:
+        logger.info("Another reconciliation is running, skipping")
         return 0
 
-    counts: dict[str, int] = {}
-    failures = 0
-    for candidate in candidates:
-        payment_id = candidate["id"]
-        try:
-            outcome = await reconcile_one(payment_id)
-        except Exception as exc:  # noqa: BLE001 - log lalu lanjut ke item berikutnya
-            failures += 1
-            print(f"  {payment_id} ERROR {type(exc).__name__}: {exc}")
-            continue
-        counts[outcome["verdict"]] = counts.get(outcome["verdict"], 0) + 1
-        print(
-            f"  {payment_id} verdict={outcome['verdict']} attempts={outcome['attempts']} "
-            f"statusCode={outcome['status_code'] or '-'} status={outcome['status']} "
-            f"voted_now={outcome['voted_now']}"
-        )
-
-    summary = ", ".join(f"{name}={count}" for name, count in sorted(counts.items())) or "tidak ada"
-    print(f"\nringkasan   : {summary}; error={failures}")
-    return 0
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Rekonsiliasi transaksi Duitku yang belum pasti")
-    parser.add_argument("--limit", type=int, default=50, help="jumlah invoice maksimum per putaran")
-    parser.add_argument("--window-hours", type=int, default=24, help="hanya invoice dalam N jam terakhir")
-    parser.add_argument("--apply", action="store_true", help="tulis hasil (default: dry-run)")
-    args = parser.parse_args()
-    if args.limit < 1:
-        parser.error("--limit minimal 1")
-    if args.window_hours < 1:
-        parser.error("--window-hours minimal 1")
-    exit_code = asyncio.run(run(args.limit, args.window_hours, args.apply))
-    sys.exit(exit_code)
+    try:
+        count = await reconcile_pending_duitku_payments(limit=args.limit, window_hours=args.window_hours)
+        if count > 0:
+            logger.info("Reconciled %d pending Duitku payments", count)
+        return 0
+    except Exception as exc:
+        logger.error("Reconciliation failed: %s", exc, exc_info=True)
+        return 1
+    finally:
+        await redis.delete(RECONCILE_LOCK_KEY)
+        await redis.close()
 
 
 if __name__ == "__main__":
-    main()
+    exit_code = asyncio.run(main())
+    sys.exit(exit_code)

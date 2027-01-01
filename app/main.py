@@ -1,5 +1,5 @@
 """
-Web Voting Championship — application entrypoint.
+Web Voting Championship - application entrypoint.
 
 Semua layer aktif: PostgreSQL/SQLite (SQLAlchemy async), repository,
 service, API /api/v1, halaman SSR, Midtrans webhook, SSE leaderboard,
@@ -32,11 +32,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 from app.middleware.logging import LoggingMiddleware
 logger = logging.getLogger(__name__)
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    logger.info("Database ready; app %s v%s", settings.APP_NAME, settings.APP_VERSION)
-    yield
+from app.scheduler import lifespan
 
 
 app = FastAPI(
@@ -49,7 +45,7 @@ app = FastAPI(
 # Static assets
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
-# Middleware — urutan penting. Middleware yang ditambahkan terakhir akan
+# Middleware - urutan penting. Middleware yang ditambahkan terakhir akan
 # dijalankan pertama (paling luar).
 # Logging -> Body Limit -> Security -> Rate Limit -> Audit -> Route
 # (Body Limit sits outside routing so an oversized admin upload answers 413
@@ -96,7 +92,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
-    """Catch-all for unhandled exceptions on API routes — return JSON, not HTML."""
+    """Catch-all for unhandled exceptions on API routes - return JSON, not HTML."""
     logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
     if request.url.path.startswith("/api/"):
         return JSONResponse(

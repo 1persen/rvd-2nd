@@ -283,3 +283,29 @@ async def expire_old_pendings_by_phone_and_event(
     )
     result = await session.execute(stmt)
     return result.rowcount
+
+
+def select_pending_duitku_candidates(
+    session: AsyncSession, limit: int = 50, since: Optional[datetime] = None
+):
+    """SQLAlchemy statement to select Duitku PENDING payments needing reconciliation.
+
+    Returns payments that:
+    - Have DUITKU gateway
+    - Are in PENDING status
+    - Have _inquiry_state in ('unknown', 'creating')
+    - Created after `since` datetime
+
+    Note: `_inquiry_state` is JSON in duitku_payload column, filtered in Python
+    after fetching candidates (cheap index scan on payment_gateway, status, created_at).
+    """
+    stmt = (
+        select(Payment)
+        .where(Payment.payment_gateway == PaymentGateway.DUITKU)
+        .where(Payment.status == PaymentStatus.PENDING)
+        .order_by(Payment.created_at.asc())
+        .limit(limit)
+    )
+    if since is not None:
+        stmt = stmt.where(Payment.created_at >= since)
+    return stmt
