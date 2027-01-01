@@ -20,7 +20,7 @@ function adminPage(file, responses) {
     },
     body: { appendChild() {} },
     getElementById(id) {
-      if (!elements.has(id)) elements.set(id, { value: '', innerHTML: '', textContent: '', disabled: false, classList: { add() {}, remove() {} }, addEventListener(type, fn) { (this._listeners ||= {})[type] = fn; }, appendChild() {}, querySelector() { return { value: '', textContent: '', innerHTML: '', disabled: false, files: [], classList: { add() {}, remove() {} }, addEventListener() {}, setAttribute() {} }; }, querySelectorAll() { return []; } });
+      if (!elements.has(id)) elements.set(id, { value: '', innerHTML: '', textContent: '', disabled: false, files: [], style: {}, classList: { add() {}, remove() {} }, addEventListener(type, fn) { (this._listeners ||= {})[type] = fn; }, appendChild() {}, querySelector() { return { value: '', textContent: '', innerHTML: '', disabled: false, files: [], style: {}, classList: { add() {}, remove() {} }, addEventListener() {}, setAttribute() {} }; }, querySelectorAll() { return []; } });
       return elements.get(id);
     },
   };
