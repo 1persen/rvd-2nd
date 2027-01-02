@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: rvd-redis
+    restart: unless-stopped
+    command: >
+      redis-server --port 6379 --bind 127.0.0.1
+      --requirepass ${REDIS_PASSWORD} --appendonly yes --protected-mode yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rvd-net
+    # Port tidak diekspos ke luar (internal only)
+
+volumes:
+  redis_data:
+
+networks:
+  rvd-net:
+    driver: bridge

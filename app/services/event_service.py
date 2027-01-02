@@ -182,14 +182,22 @@ async def build_donors(session: AsyncSession, event_id: str) -> dict:
 
 # --- Admin: Event CRUD ------------------------------------------------------
 async def create_event(session: AsyncSession, payload: EventCreate) -> Event:
-    if payload.category is not None and payload.category not in ALLOWED_EVENT_CATEGORIES:
-        raise HTTPException(status_code=400, detail="Kategori event tidak valid")
+    # Support multi-category: prefer `categories` array, fall back to single `category`
+    categories = payload.categories or ([payload.category] if payload.category else [])
+    if categories:
+        for c in categories:
+            if c not in ALLOWED_EVENT_CATEGORIES:
+                raise HTTPException(status_code=400, detail="Kategori event tidak valid")
+        category = categories[0]  # primary category for backward compat
+    else:
+        category = None
     event = Event(
         id=new_id("evt"),
         name=payload.name,
         description=payload.description,
         slug=await _unique_slug(session, payload.name),
-        category=payload.category,
+        category=category,
+        categories=categories,
         banner_url=payload.banner_url,
         timezone=payload.timezone,
         currency=payload.currency,
@@ -227,6 +235,18 @@ async def update_event(session: AsyncSession, event_id: str, payload: EventUpdat
         raise HTTPException(status_code=400, detail="Kategori event wajib dipilih")
     if data.get("category") is not None and data["category"] not in ALLOWED_EVENT_CATEGORIES:
         raise HTTPException(status_code=400, detail="Kategori event tidak valid")
+    # Handle multi-category: if `categories` provided, use it; else fall back to single `category`
+    if "categories" in data:
+        categories = data.pop("categories")
+        if categories:
+            for c in categories:
+                if c not in ALLOWED_EVENT_CATEGORIES:
+                    raise HTTPException(status_code=400, detail="Kategori event tidak valid")
+            data["category"] = categories[0]
+            data["categories"] = categories
+        else:
+            data["category"] = None
+            data["categories"] = []
     if "slug" in data:
         requested = data.pop("slug")
         if requested and requested != event.slug:

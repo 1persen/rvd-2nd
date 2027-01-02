@@ -523,6 +523,16 @@
   });
 
   function eventPayload() {
+    const categoryCheckboxes = [
+      'event-category-sd-mi',
+      'event-category-smp-mts',
+      'event-category-sma-smk-ma',
+      'event-category-purna-klub'
+    ];
+    const categories = categoryCheckboxes
+      .map(id => document.getElementById(id))
+      .filter(el => el && el.checked)
+      .map(el => el.value);
     return {
       name: document.getElementById('event-name').value.trim(),
       description: document.getElementById('event-description').value.trim() || null,
@@ -534,7 +544,7 @@
       opens_at: document.getElementById('event-opens-at').value || null,
       closes_at: document.getElementById('event-closes-at').value || null,
       status: document.getElementById('event-status').value,
-      category: document.getElementById('event-category').value || null,
+      categories: categories,
       template_key: document.getElementById('event-template').value,
       theme_config: Object.assign(readTheme(), { assets: Object.assign({}, currentAssets) }),
     };
@@ -737,8 +747,10 @@
       document.getElementById('event-name').value = ev.name || '';
       document.getElementById('event-description').value = ev.description || '';
        document.getElementById('event-slug').value = ev.slug || '';
-       document.getElementById('event-category').value = ev.category || '';
-       document.getElementById('event-category').required = false;
+       ['event-category-sd-mi', 'event-category-smp-mts', 'event-category-sma-smk-ma', 'event-category-purna-klub'].forEach(function(id) {
+         const cb = document.getElementById(id);
+         if (cb) cb.checked = (ev.categories || []).includes(cb.value);
+       });
       document.getElementById('event-status').value = ev.status || 'DRAFT';
       document.getElementById('event-currency').value = ev.currency || 'IDR';
       document.getElementById('event-timezone').value = ev.timezone || 'UTC';
@@ -777,10 +789,12 @@
     document.getElementById('event-form').inert = false;
     hideId('event-form-feedback');
     document.getElementById('event-currency').value = 'IDR';
-     document.getElementById('event-timezone').value = 'UTC';
-     document.getElementById('event-category').value = '';
-     document.getElementById('event-category').required = true;
-    document.getElementById('event-id').value = '';
+      document.getElementById('event-timezone').value = 'UTC';
+      ['event-category-sd-mi', 'event-category-smp-mts', 'event-category-sma-smk-ma', 'event-category-purna-klub'].forEach(function(id) {
+        const cb = document.getElementById(id);
+        if (cb) cb.checked = false;
+      });
+      document.getElementById('event-id').value = '';
     resetAssetInputs();
     setThemeFields({ template_key: 'classic', theme_config: DEFAULT_THEME });
     setAssetInputsEnabled(false);

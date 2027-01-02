@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/static/images/raja-voting-logo.png?v=preview">
+<link rel="apple-touch-icon" href="/static/images/raja-voting-logo.png?v=preview">
+<title>Kompetisi Band Antar Sekolah 2026 — Raja Voting Digital</title>
+<meta name="description" content="Platform Voting Digital (Daftar kan Eventmu dan dukung tim favoritmu secara transparan.)">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1D3A">
+
+  <!-- Fonts: Oswald (display/labels), Bebas Neue (scoreboard numerals), Plus Jakarta Sans (headings), Inter (body) -->
+  
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+<!-- Tailwind CSS development fallback -->
+<script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0B1D3A', 800: '#122A52', 700: '#173568' },
+            brand: { DEFAULT: '#1D4ED8', bright: '#3B82F6', 50: '#EEF3FF' },
+            medal: { gold: '#D4AF37', silver: '#94A3B8', bronze: '#B26339' },
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            score: ['"Bebas Neue"', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+
+<link rel="stylesheet" href="/static/css/custom.css?v=1540000000">
+<style>
+  [x-cloak] { display: none !important; }
+</style>
+
+
+<link rel="stylesheet" href="/static/css/public.css?v=1540000000">
+<link rel="stylesheet" href="/static/css/vote_modal.css?v=1540000000">
+
+<link rel="stylesheet" href="/static/css/invite.css?v=1540000000">
+<style>
+  .event-page{--event-primary:#D4A036;--event-secondary:#160F0A;--event-text:#FFFFFF;--event-button-text:#160F0A;--event-overlay:0.45;}
+  
+</style>
+
+</head>
+<body class="public-site font-body antialiased">
+
+
+
+
+<div class="gift-svg-library" hidden>
+  
+  <template data-gift="star"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M24 4l5.7 11.5 12.7 1.9-9.2 9 2.2 12.6L24 33.1 12.6 39l2.2-12.6-9.2-9 12.7-1.9z" fill="url(#g-star)"/>
+  <circle cx="18" cy="15" r="1.8" fill="#FFF8DE" opacity=".9"/>
+  
+</svg></template>
+  
+  <template data-gift="rose"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M33 15c0 4-4 6-9 6s-9-2-9-6 4-7 9-7 9 3 9 7z" fill="url(#g-rose)"/>
+  <path d="M24 21c6 0 10 4 10 8s-4 7-10 7-10-3-10-7 4-8 10-8z" fill="#D9556E" opacity=".85"/>
+  <path d="M24 36v8" stroke="#3F7A46" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M24 40c-5 0-8-2-9-5 4-1 7 1 9 5z" fill="#4E9A57"/>
+  
+</svg></template>
+  
+  <template data-gift="crown"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M6 15l9 8 9-14 9 14 9-8-3.5 22H9.5L6 15z" fill="url(#g-crown)"/>
+  <rect x="9.5" y="37" width="29" height="5" rx="2.5" fill="#B07C18"/>
+  <circle cx="24" cy="27" r="2.6" fill="#B8202F"/>
+  <circle cx="14" cy="29" r="1.8" fill="#B8202F"/><circle cx="34" cy="29" r="1.8" fill="#B8202F"/>
+  
+</svg></template>
+  
+  <template data-gift="whale"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M5 29c5-10 17-12 26-6 4 3 7 5 11 5-1.5 3-4 4.5-7 4.5 2 2.5 3 5 2.5 7-7 1-14-1.5-18-5-6 0-11-1.5-14.5-5.5z" fill="url(#g-whale)"/>
+  <path d="M19 23V12l6 3.5" fill="none" stroke="#2E7FA8" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="33" cy="25" r="1.9" fill="#0F3444"/>
+  <path d="M15 33c3 1.5 6 2 9 1.5" stroke="#E8F9FF" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  
+</svg></template>
+  
+  <template data-gift="rocket"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M24 4c7 6 9 14 9 20l-9 12-9-12c0-6 2-14 9-20z" fill="url(#g-rocket)"/>
+  <circle cx="24" cy="18" r="4" fill="#3E7BD1"/><circle cx="24" cy="18" r="2" fill="#DCEBFF"/>
+  <path d="M15 27l-6 7 7-1zM33 27l6 7-7-1z" fill="#D1462B"/>
+  <path d="M20 36c1 4 4 7 4 7s3-3 4-7c-2 1-6 1-8 0z" fill="#FFB23F"/>
+  
+</svg></template>
+  
+  <template data-gift="phoenix"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M24 16c-2-6-9-10-17-7 5 1 7 5 7 9-6-2-10 0-12 5 6-2 11 1 13 5 2-3 6-5 9-12z" fill="url(#g-phoenix)"/>
+  <path d="M24 16c2-6 9-10 17-7-5 1-7 5-7 9 6-2 10 0 12 5-6-2-11 1-13 5-2-3-6-5-9-12z" fill="#F0772C" opacity=".9"/>
+  <path d="M24 18c3 4 4 9 2 14-1 3-1 6 1 10-5-3-7-7-7-11s2-9 4-13z" fill="#FFD27A"/>
+  
+</svg></template>
+  
+  <template data-gift="dragon"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="gift-svg">
+  <defs>
+    
+    <linearGradient id="g-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE79A"/><stop offset="1" stop-color="#E8A93B"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9AAE"/><stop offset="1" stop-color="#C2334F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-crown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#C99322"/>
+    </linearGradient>
+    
+    <linearGradient id="g-whale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ADDF2"/><stop offset="1" stop-color="#2E7FA8"/>
+    </linearGradient>
+    
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#8FA6C9"/>
+    </linearGradient>
+    
+    <linearGradient id="g-phoenix" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E04A1F"/>
+    </linearGradient>
+    
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9F0C8"/><stop offset="1" stop-color="#1F8A5B"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <path d="M9 30c6-14 15-16 21-10 4-6 11-6 17 0-6-1-9 2-10 6 3 2 4 6 3 10-5-4-9-4-13-2-5 4-12 4-18-4z" fill="url(#g-dragon)"/>
+  <path d="M12 13l5 4M20 9l2 6M30 9l-2 6" stroke="#1F8A5B" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="33" cy="23" r="2" fill="#F6C64B"/><circle cx="33" cy="23" r=".9" fill="#123"/>
+  <path d="M37 29c3 1 5 3 5 6-3-1-5-2-7-4" fill="#7FE3C4"/>
+  
+</svg></template>
+  
+</div>
+<div x-data="voteModal()" x-show="open" x-cloak class="vote-modal" role="dialog" aria-modal="true" aria-labelledby="vote-modal-title" @click.self="close()">
+  <div class="vote-modal-panel" role="document">
+    <header class="vote-modal-head">
+      <div>
+        <p class="vote-modal-kicker" x-text="event?.name"></p>
+        <h2 id="vote-modal-title" class="vote-modal-title" x-text="team?.name"></h2>
+        <p class="vote-modal-votes"><span aria-hidden="true">♥</span> <b x-text="Number(team?.votes || 0).toLocaleString('id-ID')"></b> suara</p>
+      </div>
+      <button type="button" class="vote-modal-close" @click="close()" :disabled="isLoading" aria-label="Tutup">×</button>
+    </header>
+
+    <div class="notice notice-error" role="alert" x-show="error" x-cloak x-text="error"></div>
+
+    
+        <div class="vote-order" x-show="order" x-cloak role="status">
+          <div x-cloak>
+            <p class="vote-order-kicker">Status pembayaran</p>
+            <h3 class="vote-order-title" x-text="orderLabel"></h3>
+          </div>
+      <dl class="vote-order-meta">
+        <div><dt>Nama</dt><dd x-text="order?.supporter_name"></dd></div>
+        <div><dt>Nomor HP</dt><dd x-text="order?.supporter_phone"></dd></div>
+        <div><dt>Pesanan</dt><dd x-text="(order?.votes || 0) + ' vote'"></dd></div>
+        <div><dt>ID Transaksi</dt><dd x-text="order?.id"></dd></div>
+      </dl>
+      <p class="vote-order-hint" x-show="order?.status === 'PENDING'">
+        Jangan melakukan pembayaran melalui tagihan lain.
+      </p>
+      <div class="vote-order-actions">
+        <button type="button" class="btn btn-primary vote-modal-full"
+                x-show="order?.status === 'PENDING' && order?.payment_url"
+                @click="goToPayment()" :disabled="isNavigating">Lanjutkan Pembayaran</button>
+        <button type="button" class="btn btn-secondary vote-modal-full"
+                x-show="order?.status === 'PENDING' && !order?.needs_manual_review"
+                @click="reconcileOrder()" :disabled="isChecking">
+          <span x-show="!isChecking">Periksa Status Pesanan</span>
+          <span x-show="isChecking" x-cloak>Memeriksa status…</span>
+        </button>
+        <button type="button" class="btn btn-secondary vote-modal-full"
+                x-show="reconcileVerdict === 'ABSENT_CONFIRMED'"
+                @click="startNewInvoice()">Coba Buat Tagihan Baru</button>
+        <a class="btn btn-secondary vote-modal-full" :href="helpUrl" target="_blank" rel="noopener">Hubungi Bantuan</a>
+      </div>
+    </div>
+
+    <form x-show="!order || order.status !== 'PENDING'" @submit.prevent="submit()" class="vote-modal-form" novalidate>
+          <div class="vote-modal-scroll">
+          <label class="vote-field">
+            <span>Nama pendukung <em>*</em></span>
+            <input id="vote-modal-name" type="text" x-model="form.name" maxlength="100" autocomplete="name" placeholder="Nama kamu" :disabled="isLoading">
+          </label>
+
+          <label class="vote-field">
+            <span>Pesan dukungan <small>(opsional)</small></span>
+            <textarea x-model="form.message" maxlength="150" rows="3" placeholder="Semangat untuk jagoanmu..." :disabled="isLoading"></textarea>
+            <small class="vote-counter" x-text="messageLeft + ' karakter tersisa'"></small>
+          </label>
+
+          <div class="vote-row">
+            <label class="vote-field">
+              <span>Email <em>*</em></span>
+              <input id="vote-modal-email" type="email" x-model="form.email" maxlength="50" autocomplete="email" placeholder="nama@email.com" :disabled="isLoading">
+            </label>
+            <label class="vote-field">
+              <span>Nomor WhatsApp <em>*</em></span>
+              <div class="rv-phone-input"><span>+62</span><input id="voter-phone" type="tel" inputmode="numeric" x-model="form.phone" maxlength="13" autocomplete="tel-national" aria-describedby="vote-phone-hint" placeholder="81234567890" :disabled="isLoading"></div><small id="vote-phone-hint">Masukkan 9-13 angka tanpa awalan +62 atau 0.</small>
+            </label>
+          </div>
+
+          <div class="vote-field">
+            <span>Jumlah suara <em>*</em></span>
+            <div class="vote-qty">
+              <button type="button" class="btn btn-secondary" @click="decrementQty()" :disabled="form.qty <= 1 || isLoading" aria-label="Kurangi">−</button>
+              <input type="number" min="1" max="10000" step="1" x-model.number="form.qty" aria-label="Jumlah suara" :disabled="isLoading">
+              <button type="button" class="btn btn-secondary" @click="incrementQty()" :disabled="form.qty >= 10000 || isLoading" aria-label="Tambah">+</button>
+            </div>
+            <div class="vote-chips" role="group" aria-label="Jumlah cepat">
+              <button type="button" :class="{ 'is-active': form.qty == 1 }" @click="setQty(1)" :disabled="isLoading">1</button>
+              <button type="button" :class="{ 'is-active': form.qty == 5 }" @click="setQty(5)" :disabled="isLoading">5</button>
+            </div>
+          </div>
+
+      <div class="vote-field">
+              <span>Gift animasi <small>(paket bundling, opsional)</small></span>
+              <div class="vote-gifts" role="radiogroup" aria-label="Gift animasi">
+                <template x-for="gift in regularGifts" :key="gift.code">
+                  <button type="button" role="radio" :aria-checked="form.effect === gift.code"
+                    :class="{ 'is-active': form.effect === gift.code }"
+                    @click="toggleEffect(gift)" :title="'Paket ' + gift.votes + ' vote + efek ' + gift.label" :disabled="isLoading">
+                    <span class="vote-gift-icon" aria-hidden="true" x-html="giftIcon(gift.animation)"></span>
+                    <b x-text="gift.label"></b>
+                    <small x-text="gift.level"></small>
+                    <em x-text="'+' + gift.votes.toLocaleString('id-ID') + ' vote'"></em>
+                  </button>
+                </template>
+              </div>
+
+              <div class="vote-gifts-sultan" role="radiogroup" aria-label="Gift kategori Sultan" x-show="sultanGifts.length" x-cloak>
+                                <p class="vote-gifts-title"><span>✦</span> Sultan <span>✦</span></p>
+                                <div class="vote-gifts vote-gifts--sultan">
+                                  <template x-for="gift in sultanGifts" :key="gift.code">
+                                    <button type="button" role="radio" :aria-checked="form.effect === gift.code"
+                                      :class="{ 'is-active': form.effect === gift.code }"
+                                      @click="toggleEffect(gift)" :title="'Paket ' + gift.votes + ' vote + efek ' + gift.label" :disabled="isLoading">
+                                      <span class="vote-gift-icon" aria-hidden="true" x-html="giftIcon(gift.animation)"></span>
+                                      <b x-text="gift.label"></b>
+                                      <small x-text="gift.level"></small>
+                                      <em x-text="'+' + gift.votes.toLocaleString('id-ID') + ' vote'"></em>
+                                    </button>
+                                  </template>
+                                </div>
+                              </div>
+              <p class="vote-hint" x-show="form.effect" x-cloak>Gift dipilih: paket <b x-text="form.qty"></b> vote, efek animasi sebagai bonus. Ubah jumlah vote manual akan melepas gift.</p>
+              <p class="vote-hint" x-show="allEffects.length && !form.effect" x-cloak>Gift adalah paket beli cepat: klik gift untuk membeli paket vote sekaligus mendapat efeknya.</p>
+              <p class="vote-hint" x-show="!allEffects.length" x-cloak>Gift belum tersedia untuk event ini.</p>
+            </div>
+
+      </div>
+
+            <label class="vote-field">
+              <span>Metode pembayaran</span>
+              <div class="vote-methods" role="radiogroup" aria-label="Metode pembayaran">
+                <button type="button" role="radio" aria-checked="true" class="is-active"
+                  :disabled="formLocked || isLoading">
+                  <span>QRIS</span>
+                </button>
+              </div>
+            </label>
+
+      
+            <div class="vote-modal-footer">
+              <div class="vote-breakdown" x-show="payment || (totalAmount > 0 && (form.name || form.email || form.phone))">
+                <dl class="vote-breakdown-list">
+                  <div>
+                    <dt>Biaya Voting</dt>
+                    <dd x-text="'Rp' + votingAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div>
+                    <dt>Biaya Layanan</dt>
+                    <dd x-text="'Rp' + serviceFee.toLocaleString('id-ID')"></dd>
+                  </div>
+                  <div class="vote-breakdown-total">
+                    <dt>Total Pembayaran</dt>
+                    <dd x-text="'Rp' + totalAmount.toLocaleString('id-ID')"></dd>
+                  </div>
+                </dl>
+                <p class="vote-fee-note" x-show="!payment && totalAmount > 0">Biaya layanan dihitung otomatis berdasarkan total pembelian voting.</p>
+              </div>
+              
+              <div class="vote-total" x-show="!payment && totalAmount === 0 && (form.name || form.email || form.phone)">
+                <span>Total pembayaran</span>
+                <strong x-text="'Rp' + total.toLocaleString('id-ID')"></strong>
+              </div>
+              <p class="vote-hint">Harga per suara: Rp <span x-text="pricePerVote.toLocaleString('id-ID')"></span>. Total dihitung ulang oleh server.</p>
+              
+              <button type="submit" class="btn btn-primary vote-modal-full"
+                :disabled="isLoading || !votingOpen || !event?.payments_configured" :aria-busy="isLoading">
+                <span x-show="!isLoading"><span x-text="payment ? 'Coba lagi' : 'Lanjutkan pembayaran'"></span> · <span x-text="form.qty"></span> suara</span>
+                <span x-show="isLoading" x-cloak>Membuat invoice…</span>
+              </button>
+              <p class="notice" x-show="!votingOpen" x-cloak>Event ini sedang tidak menerima suara.</p>
+            </div>
+    </form>
+  </div>
+</div>
+
+<main>
+
+<div class="event-page" data-template="classic" data-bg="default" x-data='eventsPage({"banner_url": null, "category": "sma-smk-ma", "category_label": "SMA/SMK/MA", "closes_at": "2026-12-31T20:59:00+00:00", "closes_at_display": "01 Jan 2027", "description": "Dukung tim favoritmu dan bantu mereka naik ke puncak Leaderboard. Setiap suara berasal dari pembayaran yang terverifikasi \u2014 transparan dan bisa diaudit.", "id": "evt_163ac72176c8", "invite_path": "/invite/kompetisi-band-2026-0c21d2", "is_voting_open": true, "name": "Kompetisi Band Antar Sekolah 2026", "opens_at": "2026-12-13T11:18:00+00:00", "payments_configured": true, "price_per_vote": 1000, "progress": 0, "slug": "kompetisi-band-2026-0c21d2", "status": "Voting dibuka", "status_code": "VOTING_OPEN", "template_key": "classic", "theme": {"assets": {"background": null, "font": null, "logo": null, "ornament": null, "poster": null}, "background_color": "#160F0A", "background_overlay": 0.45, "background_type": "default", "button_text_color": "#160F0A", "gradient_end": "#3A270F", "gradient_start": "#160F0A", "primary_color": "#D4A036", "secondary_color": "#160F0A", "show_countdown": true, "show_participants": true, "text_color": "#FFFFFF"}, "total_supporters": 7, "total_teams": 6, "total_votes": 0, "vote_effects": [{"animation": "star", "code": "bintang", "duration_ms": 1500, "label": "Bintang", "level": "Basic", "votes": 10}, {"animation": "rose", "code": "mawar", "duration_ms": 2000, "label": "Mawar", "level": "Basic", "votes": 50}, {"animation": "crown", "code": "mahkota", "duration_ms": 2500, "label": "Mahkota", "level": "Premium", "votes": 100}, {"animation": "whale", "code": "paus", "duration_ms": 4500, "label": "Paus", "level": "Special", "votes": 500}, {"animation": "rocket", "code": "roket", "duration_ms": 3000, "label": "Roket", "level": "Epic", "votes": 1000}, {"animation": "phoenix", "code": "phoenix", "duration_ms": 4000, "label": "Phoenix", "level": "Legendary", "votes": 2500}, {"animation": "dragon", "code": "naga", "duration_ms": 5500, "label": "Naga", "level": "Ultimate", "votes": 5000}]}, [], {"collections": {}, "preview": false})' x-cloak>
+  
+
+  <header class="event-header" aria-label="Header event Kompetisi Band Antar Sekolah 2026">
+  <div class="event-header-inner shell">
+    <div class="event-identity">
+      
+      <div class="group flex items-center gap-3 text-left transition-opacity hover:opacity-90">
+        <img class="h-12 w-auto object-contain" src="/static/images/raja-voting-logo.png" alt="Logo Kompetisi Band Antar Sekolah 2026">
+        <div>
+          <span class="block text-[11px] font-black uppercase tracking-[0.25em] text-[#ffd875]" x-text="event?.name || 'RAJA VOTING'"></span>
+          <span class="block text-[9px] font-bold uppercase tracking-widest text-[#d8c39d]" x-text="event?.category_label || 'DIGITAL VOTING PLATFORM'"></span>
+        </div>
+      </div>
+    </div>
+    <nav class="event-tabs" aria-label="Bagian event">
+      <button type="button" @click="setTab('beranda')" :aria-current="tab === 'beranda' ? 'page' : null" :class="{ 'is-active': tab === 'beranda' }"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/>
+
+</svg><span>HOME</span><span x-show="tab === 'beranda'" class="tab-dot"></span></button>
+      
+      <button type="button" @click="setTab('peserta')" :aria-current="tab === 'peserta' ? 'page' : null" :class="{ 'is-active': tab === 'peserta' }"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 5a5 5 0 0 1 3 4v2"/>
+
+</svg><span>PESERTA</span><span x-show="tab === 'peserta'" class="tab-dot"></span></button>
+      
+      <button type="button" @click="setTab('klasemen')" :aria-current="tab === 'klasemen' ? 'page' : null" :class="{ 'is-active': tab === 'klasemen' }"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10l-1-2H8l-1 2Z"/>
+
+</svg><span>KLASEMEN</span><span x-show="tab === 'klasemen'" class="tab-dot"></span></button>
+      <button type="button" @click="setTab('sultan')" :aria-current="tab === 'sultan' ? 'page' : null" :class="{ 'is-active': tab === 'sultan' }"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 6 4 4 5-7 5 7 4-4-2 12H5L3 6Z"/><path d="M7 21h10M5 14h14"/>
+
+</svg><span>SULTAN</span><span x-show="tab === 'sultan'" class="tab-dot"></span></button>
+    </nav>
+    <div class="event-actions">
+      
+      <button type="button" class="button button-dark" @click="setTab('peserta')" x-show="event?.is_voting_open">DUKUNG SEKARANG <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg></button>
+      <button type="button" class="button button-outline qr-button" @click="qrOpen = !qrOpen" aria-label="Buka QR code event"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h2v2h-2zm6 0v3h-3v3h3M12 3v8H3m9 4v6"/>
+
+</svg><span x-show="!qrOpen">QR</span><span x-show="qrOpen">Tutup</span></button>
+      
+    </div>
+  </div>
+</header>
+<!-- Back button below navbar -->
+<div class="event-back-wrap shell">
+  <a href="/invite/kompetisi-band-2026-0c21d2" class="event-back-link" aria-label="Kembali ke Event">
+    <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg><span>← Kembali ke Event</span>
+  </a>
+</div>
+
+  
+  
+
+<div x-data='supportFeed("evt_163ac72176c8", [{"animation": "star", "code": "bintang", "duration_ms": 1500, "label": "Bintang", "level": "Basic", "votes": 10}, {"animation": "rose", "code": "mawar", "duration_ms": 2000, "label": "Mawar", "level": "Basic", "votes": 50}, {"animation": "crown", "code": "mahkota", "duration_ms": 2500, "label": "Mahkota", "level": "Premium", "votes": 100}, {"animation": "whale", "code": "paus", "duration_ms": 4500, "label": "Paus", "level": "Special", "votes": 500}, {"animation": "rocket", "code": "roket", "duration_ms": 3000, "label": "Roket", "level": "Epic", "votes": 1000}, {"animation": "phoenix", "code": "phoenix", "duration_ms": 4000, "label": "Phoenix", "level": "Legendary", "votes": 2500}, {"animation": "dragon", "code": "naga", "duration_ms": 5500, "label": "Naga", "level": "Ultimate", "votes": 5000}], "Kompetisi Band Antar Sekolah 2026")' class="support-stage" aria-live="polite" aria-relevant="additions">
+  <div class="support-ticker" x-show="queue.length" x-cloak aria-label="Dukungan terbaru">
+    <div class="support-ticker-track" x-ref="track">
+      <template x-for="(item, idx) in tickerItems" :key="'a' + idx + item.id">
+        <span class="support-ticker-item" x-text="item.text"></span>
+      </template>
+      <template x-for="(item, idx) in tickerItems" :key="'b' + idx + item.id">
+        <span class="support-ticker-item" x-text="item.text"></span>
+      </template>
+    </div>
+  </div>
+  <template x-if="currentEffect">
+    <div class="support-effect" :class="'support-effect--' + currentEffect.animation" :style="'--gift-ms:' + currentEffect.duration_ms + 'ms'" aria-hidden="true">
+      <span class="fx-backdrop"></span>
+      <span class="fx-wave"></span>
+      <span class="fx-trail"></span>
+      <span class="fx-glint"></span>
+      <span class="fx-flash"></span>
+      <span class="fx-particles">
+        
+        <i style="--dx:-90px;--dy:-80px"></i>
+        
+        <i style="--dx:-60px;--dy:-120px"></i>
+        
+        <i style="--dx:-30px;--dy:-70px"></i>
+        
+        <i style="--dx:0px;--dy:-130px"></i>
+        
+        <i style="--dx:30px;--dy:-90px"></i>
+        
+        <i style="--dx:60px;--dy:-110px"></i>
+        
+        <i style="--dx:90px;--dy:-60px"></i>
+        
+        <i style="--dx:20px;--dy:-150px"></i>
+        
+      </span>
+      <span class="support-effect-icon" x-html="giftIcon(currentEffect.animation)"></span>
+      <span class="fx-name" x-text="eventName"></span>
+    </div>
+  </template>
+</div>
+
+
+  
+  <div x-show="qrOpen" x-cloak class="qr-panel" role="dialog" aria-modal="true" aria-label="QR code event">
+    <div class="qr-panel-backdrop" @click="qrOpen = false"></div>
+    <div class="qr-panel-content">
+      <button type="button" class="qr-close" @click="qrOpen = false" aria-label="Tutup QR code"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg></button>
+      <div class="qr-body">
+        <h3>QR Code Event</h3>
+        <p class="qr-sub">Scan untuk membuka halaman event ini.</p>
+        <img class="qr-image" :src="qrUrl" alt="QR code event" onerror="this.style.display='none'">
+        <div class="qr-url" x-text="event?.invite_path || window.location.pathname"></div>
+        <button type="button" class="button button-dark qr-copy" @click="qrOpen = false">Tutup <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg></button>
+      </div>
+    </div>
+  </div>
+  
+
+  <section class="shell event-content">
+    <div x-show="loading[tab]" class="empty-state" role="status"><span class="loading-ring"></span><p>Menyiapkan panggung…</p></div>
+    <div x-show="error[tab]" class="empty-state" role="alert"><h3>Data belum dapat dimuat.</h3><p x-text="error[tab]"></p><button class="button button-dark" @click="fetchIfNeeded(tab)">Coba lagi</button></div>
+    <div x-show="!loading[tab] && !error[tab]">
+      <div x-show="tab === 'beranda'">
+        
+<div class="event-home">
+  <div class="event-hero-top">
+    <img class="event-home-logo" src="/static/images/raja-voting-logo.png" alt="Logo Kompetisi Band Antar Sekolah 2026">
+    <div class="event-date-card">
+      <span class="event-date-label">PELAKSANAAN ACARA</span>
+      <div class="event-date-row">
+        <span class="event-date-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2"/>
+
+</svg></span>
+        <div>
+          <b class="event-date-day" x-text="event?.opens_at ? new Date(event.opens_at).getDate() : '-'"></b>
+          <small class="event-date-month" x-text="event?.opens_at ? new Date(event.opens_at).toLocaleString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase() : 'JADWAL MENYUSUL'"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="event-home-main">
+    
+    <div class="event-countdown" x-show="countdown" x-cloak>
+      <span class="eyebrow">MENUJU HARI PEMBUKAAN</span>
+      <div class="countdown-grid">
+        <div><b x-text="String(countdown?.days ?? 0).padStart(2, '0')"></b><small>HARI</small></div>
+        <div><b x-text="String(countdown?.hours ?? 0).padStart(2, '0')"></b><small>JAM</small></div>
+        <div><b x-text="String(countdown?.minutes ?? 0).padStart(2, '0')"></b><small>MENIT</small></div>
+        <div><b x-text="String(countdown?.seconds ?? 0).padStart(2, '0')"></b><small>DETIK</small></div>
+      </div>
+    </div>
+    
+    <div class="event-home-actions">
+      <button type="button" class="button button-dark" @click="setTab('peserta')">Mulai Vote Sekarang <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg></button>
+      <button type="button" class="button button-outline" @click="setTab('klasemen')">Lihat Klasemen</button>
+      <button type="button" class="button button-outline qr-button" @click="qrOpen = !qrOpen"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h2v2h-2zm6 0v3h-3v3h3M12 3v8H3m9 4v6"/>
+
+</svg> QR Event</button>
+    </div>
+  </div>
+  <div class="event-home-stats">
+    <div><span class="event-stat-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+
+</svg></span><b x-text="Number(event?.total_votes || 0).toLocaleString('id-ID')"></b><small>TOTAL SUARA</small></div>
+    <div><span class="event-stat-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 5a5 5 0 0 1 3 4v2"/>
+
+</svg></span><b x-text="Number(event?.total_teams || 0).toLocaleString('id-ID')"></b><small>KONTINGEN TERDAFTAR</small></div>
+    <div><span class="event-stat-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>
+
+</svg></span><b x-text="Number(event?.total_supporters || 0).toLocaleString('id-ID')"></b><small>PENDUKUNG</small></div>
+    <div><span class="event-stat-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z"/>
+
+</svg></span><b x-text="event?.category_label || 'UMUM'"></b><small>KATEGORI EVENT</small></div>
+  </div>
+</div>
+
+      </div>
+      
+      <div x-show="tab === 'peserta'">
+        <div class="section-heading"><div><span class="eyebrow">KENALI PILIHANMU</span><h2>Di balik setiap <em>potensi.</em></h2></div><span class="subtle" x-text="filteredParticipants.length + ' peserta'"></span></div>
+<div class="discovery-filters"><div class="field"><label for="participant-search">Cari peserta</label><input id="participant-search" type="search" x-model="participantQuery" @input="participantPage = 1" placeholder="Nama atau asal peserta"></div></div>
+<div class="participant-categories" x-show="participantCategories.length" role="tablist" aria-label="Kategori peserta">
+  <button type="button" role="tab" :aria-selected="activeCategory === ''" :class="{ 'is-active': activeCategory === '' }" @click="setCategory('')">Semua</button>
+  <template x-for="cat in participantCategories" :key="cat"><button type="button" role="tab" :aria-selected="activeCategory === cat" :class="{ 'is-active': activeCategory === cat }" @click="setCategory(cat)" x-text="categoryLabel(cat)"></button></template>
+</div>
+
+<div class="participant-countdown" x-show="participantCountdown" x-cloak>
+  <span class="participant-countdown-label" x-text="event?.is_voting_open ? 'Voting ditutup dalam' : 'Voting dibuka dalam'"></span>
+  <div class="countdown-grid">
+    <div><b x-text="String(participantCountdown?.days ?? 0).padStart(2, '0')"></b><small>HARI</small></div>
+    <div><b x-text="String(participantCountdown?.hours ?? 0).padStart(2, '0')"></b><small>JAM</small></div>
+    <div><b x-text="String(participantCountdown?.minutes ?? 0).padStart(2, '0')"></b><small>MENIT</small></div>
+    <div><b x-text="String(participantCountdown?.seconds ?? 0).padStart(2, '0')"></b><small>DETIK</small></div>
+  </div>
+</div>
+
+<div class="participant-grid"><template x-for="team in paginatedParticipants" :key="team.id"><article class="participant-card"><a class="participant-card-link" :href="voteHref(team)" @click="if (preview) { $event.preventDefault(); } else if (event?.is_voting_open) { $event.preventDefault(); openVoteModal(team, event); }"><div class="participant-image"><template x-if="team.logo_url || team.photo_url"><img :src="team.logo_url || team.photo_url" :alt="team.name" loading="lazy" @error="$el.style.display = 'none'"></template><span class="participant-number" x-text="'#' + String(team.rank).padStart(2, '0')"></span><span class="participant-category-tag" x-show="team.education_level" x-text="categoryLabel(team.education_level)"></span></div><div class="participant-body"><h3 x-text="team.name"></h3><p class="participant-school" x-text="team.school || 'Peserta kompetisi'"></p><div class="participant-votes"><span aria-hidden="true">♥</span><b x-text="Number(team.votes || 0).toLocaleString('id-ID')"></b><span>suara</span></div><span class="participant-vote-btn" x-text="preview ? 'Tautan vote nonaktif saat pratinjau' : (event?.is_voting_open ? 'Vote Sekarang →' : 'Lihat Detail →')"></span></div></a><div class="participant-actions"><button type="button" :aria-label="'Bagikan ' + team.name" :disabled="preview" @click="!preview && navigator.share ? navigator.share({ title: team.name, url: window.location.origin + '/events/' + event.id + '/vote/' + team.id }) : null">Bagikan</button><button type="button" :aria-label="'Chat tentang ' + team.name" :disabled="preview">Chat</button><button type="button" :aria-label="'Unduh ' + team.name" :disabled="preview" @click="!preview && downloadFile(team.logo_url || team.photo_url, team.name)">Unduh</button></div></article></template></div>
+<p x-show="dataPeserta.length && !filteredParticipants.length" class="empty-state">Tidak ada peserta yang sesuai pencarian.</p><div class="empty-state" x-show="!dataPeserta.length"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 5a5 5 0 0 1 3 4v2"/>
+
+</svg><h3>Panggung sedang disiapkan.</h3><p>Peserta akan tampil setelah didaftarkan panitia.</p></div>
+<div class="pagination" x-show="participantTotalPages > 1"><button @click="prevParticipantPage()" :disabled="participantPage <= 1">← Sebelumnya</button><span x-text="participantPage + ' / ' + participantTotalPages"></span><button @click="nextParticipantPage()" :disabled="participantPage >= participantTotalPages">Selanjutnya →</button></div>
+      </div>
+      
+      <div x-show="tab === 'klasemen'">
+        <div class="award-stage">
+<div class="stage-heading"><span class="eyebrow"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10l-1-2H8l-1 2Z"/>
+
+</svg> THE LEADERBOARD</span><h2>Panggung untuk yang terdepan.</h2><p>Peringkat berdasarkan perolehan suara. Dukunganmu membuat perbedaan.</p></div>
+
+<div class="podium" :class="{ 'podium-single': dataKlasemen.length === 1 }" role="list" aria-label="Tiga peringkat teratas">
+  <template x-for="(person, index) in dataKlasemen.slice(0, 3)" :key="person.id || person.team_id || index">
+    <article class="podium-person" :data-place="index + 1" role="listitem">
+      <div class="podium-crown" x-show="index === 0"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 6 4 4 5-7 5 7 4-4-2 12H5L3 6Z"/><path d="M7 21h10M5 14h14"/>
+
+</svg><span>PERINGKAT PERTAMA</span></div>
+      <div class="podium-portrait">
+        <span class="portrait-initial" x-text="(person.name || '?').slice(0, 1).toUpperCase()"></span>
+        <template x-if="person.logo_url || person.photo_url"><img :src="person.logo_url || person.photo_url" :alt="person.name" width="106" height="106" @error="$el.style.display = 'none'"></template>
+        <span class="podium-medal" x-text="index + 1"></span>
+      </div>
+      <h3 x-text="person.name"></h3>
+                  <p class="podium-origin" x-text="person.school || 'Peserta kompetisi'"></p>
+      <div class="podium-plinth">
+        <span class="plinth-label">PEROLEHAN SUARA</span>
+        <strong class="podium-score " x-text="Number(person.votes || 0).toLocaleString(&#39;id-ID&#39;)"></strong>
+        <span class="podium-unit" >vote</span>
+        <span class="plinth-ornament" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>
+
+</svg></span>
+      </div>
+    </article>
+  </template>
+</div>
+<div x-show="!dataKlasemen.length" class="empty-state"><h3>Jadilah dukungan pertama.</h3><p>Peringkat akan tampil setelah data peserta tersedia.</p></div><div class="stage-footer"><span>Peringkat sementara · bukan pengumuman pemenang</span><span class="live-status" :class="{ 'is-connected': connectionState === 'connected', 'is-reconnecting': connectionState === 'reconnecting', 'is-disconnected': connectionState === 'disconnected' }"><span class="live-dot" aria-hidden="true"></span><span x-text="connectionState === 'connected' ? 'Live Sync Active' : connectionState === 'reconnecting' ? 'Reconnecting…' : 'Disconnected'"></span></span><span class="viewer-count" x-show="viewerCount > 0" :aria-label="'Pengunjung aktif: ' + viewerCount"><span class="viewer-icon" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 5a5 5 0 0 1 3 4v2"/>
+
+</svg></span><span x-text="viewerCount"></span></span></div></div>
+<div class="section-heading ranking-heading"><h2>Perjalanan <em>berlanjut.</em></h2><span class="subtle">Peringkat berikutnya</span></div>
+<div class="ranking-list"><template x-for="team in dataKlasemen.slice(3)" :key="team.id"><article class="ranking-row"><span class="row-rank" x-text="String(team.rank).padStart(2, '0')"></span><div class="row-avatar"><span x-text="(team.name || '?').slice(0, 1)"></span><template x-if="team.logo_url"><img :src="team.logo_url" :alt="team.name" @error="$el.style.display = 'none'"></template></div><div class="row-person"><h3 x-text="team.name"></h3><p x-text="team.school || 'Peserta kompetisi'"></p><div class="vote-bar"><span :style="{ width: Math.min(100, (team.votes / (dataKlasemen[0]?.votes || 1)) * 100) + '%' }"></span></div></div><div class="row-votes"><strong x-text="Number(team.votes || 0).toLocaleString('id-ID')"></strong><small>vote</small></div><a x-show="!preview && event?.is_voting_open" :href="voteHref(team)" class="row-action" :aria-label="'Dukung ' + team.name" @click.prevent="openVoteModal(team, event)"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 12h16m-6-6 6 6-6 6"/>
+
+</svg></a></article></template></div>
+      </div>
+      <div x-show="tab === 'sultan'">
+        <div class="award-stage supporter-stage"><div class="stage-heading"><span class="eyebrow"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>
+
+</svg> BEHIND EVERY GREAT MOMENT</span><h2>Dukungan yang <em>luar biasa.</em></h2><p>Apresiasi untuk para pendukung di balik perjalanan peserta.</p></div>
+<div class="podium" :class="{ 'podium-single': dataSultan.length === 1 }" role="list" aria-label="Tiga peringkat teratas">
+  <template x-for="(person, index) in dataSultan.slice(0, 3)" :key="person.id || person.team_id || index">
+    <article class="podium-person" :data-place="index + 1" role="listitem">
+      <div class="podium-crown" x-show="index === 0"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 6 4 4 5-7 5 7 4-4-2 12H5L3 6Z"/><path d="M7 21h10M5 14h14"/>
+
+</svg><span>PERINGKAT PERTAMA</span></div>
+      <div class="podium-portrait">
+        <span class="portrait-initial" x-text="(person.name || '?').slice(0, 1).toUpperCase()"></span>
+        
+        <span class="podium-medal" x-text="index + 1"></span>
+      </div>
+      <h3 x-text="person.name"></h3>
+                  <div class="podium-teams" x-show="(person.team_names && person.team_names.length) || person.team_name"><span class="podium-teams-label">Mendukung peserta</span><template x-for="t in (person.team_names && person.team_names.length ? person.team_names : (person.team_name ? [person.team_name] : []))" :key="t"><span class="podium-team" x-text="t"></span><br></template></div>
+                  
+      <div class="podium-plinth">
+        <span class="plinth-label">TOTAL DUKUNGAN</span>
+        <strong class="podium-score donor-score" x-text="formatCurrency(person.amount)"></strong>
+        <span class="podium-unit" x-text="Number(person.votes || 0).toLocaleString('id-ID') + ' vote'">vote</span>
+        <span class="plinth-ornament" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>
+
+</svg></span>
+      </div>
+    </article>
+  </template>
+</div>
+<div x-show="!dataSultan.length" class="empty-state"><h3>Setiap dukungan dimulai dari seseorang.</h3><p>Pendukung akan tampil setelah pembayaran berhasil.</p></div></div>
+<div class="ranking-list supporter-list"><template x-for="donor in dataSultan.slice(3)" :key="donor.id"><article class="ranking-row"><span class="row-rank" x-text="String(donor.rank).padStart(2, '0')"></span><div class="row-avatar"><span x-text="(donor.name || '?').slice(0, 1)"></span></div><div class="row-person"><h3 x-text="donor.name"></h3><div class="row-teams" x-show="(donor.team_names && donor.team_names.length) || donor.team_name"><span class="row-teams-label">Mendukung peserta</span><template x-for="t in (donor.team_names && donor.team_names.length ? donor.team_names : (donor.team_name ? [donor.team_name] : []))" :key="t"><span class="row-team" x-text="t"></span><br></template></div></div><div class="row-votes"><strong x-text="formatCurrency(donor.amount)"></strong><small x-text="Number(donor.votes || 0).toLocaleString('id-ID') + ' vote'"></small></div></article></template></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="event-bottom-nav" aria-label="Navigasi event">
+      <button type="button" @click="setTab('beranda')" :class="{ 'is-active': tab === 'beranda' }" :aria-current="tab === 'beranda' ? 'page' : null"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/>
+
+</svg><span>Home</span></button>
+      
+      <button type="button" @click="setTab('peserta')" :class="{ 'is-active': tab === 'peserta' }" :aria-current="tab === 'peserta' ? 'page' : null"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 5a5 5 0 0 1 3 4v2"/>
+
+</svg><span>Peserta</span></button>
+      
+      <button type="button" @click="setTab('klasemen')" :class="{ 'is-active': tab === 'klasemen' }" :aria-current="tab === 'klasemen' ? 'page' : null"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10l-1-2H8l-1 2Z"/>
+
+</svg><span>Klasemen</span></button>
+      <button type="button" @click="setTab('sultan')" :class="{ 'is-active': tab === 'sultan' }" :aria-current="tab === 'sultan' ? 'page' : null"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 6 4 4 5-7 5 7 4-4-2 12H5L3 6Z"/><path d="M7 21h10M5 14h14"/>
+
+</svg><span>Sultan</span></button>
+    </nav>
+  <div class="event-bottom-spacer" aria-hidden="true"></div>
+</div>
+
+</main>
+
+
+<footer class="public-footer"><div class="shell footer-grid">
+  <div><a class="wordmark" href="/"><img class="brand-logo" src="/static/images/raja-voting-logo.png?v=preview" width="56" height="56" alt="Logo Raja Voting Digital"><span>raja<span class="brand-light">voting</span><small>DIGITAL VOTING PLATFORM</small></span></a><p>Panggung untuk setiap talenta.<br>Ruang untuk setiap dukungan.</p></div>
+  <div><a href="/events">Event</a><a href="/leaderboard">Peringkat</a><a href="/support">Bantuan</a><a href="/#cara-voting">Cara Voting</a></div>
+  <div>
+    <span class="eyebrow">Hubungi Kami</span>
+    <a href="mailto:rajadigital.group@gmail.com" style="display:flex; align-items:center; gap:8px; font-size:12px; margin-top:15px; color:var(--muted);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="20" height="16" x="2" y="4" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </svg>
+      <span>rajadigital.group@gmail.com</span>
+    </a>
+    <a href="tel:+6285602623817" style="display:flex; align-items:center; gap:8px; font-size:12px; margin-top:12px; color:var(--muted);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span>+62 856-0262-3817</span>
+    </a>
+    <span style="display:flex; align-items:center; gap:8px; font-size:12px; margin-top:12px; color:var(--muted); line-height:1.8;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>Klaten, Jawa Tengah</span>
+    </span>
+  </div>
+  <div><span class="eyebrow">ALIHKAN SUARAMU KE VOTING DIGITAL</span><p>Pilih peserta, Berikan dukungan, Selesaikan Pembayaran<br>Selesai</p></div>
+</div><div class="shell footer-bottom"><span>Â© 2026 Raja Voting Digital.</span><span>Raja Group Ecosystem</span><a href="/admin/login">Admin â†—</a></div></footer>
+
+
+<script src="/static/js/events.js?v=preview"></script>
+
+
+  <script defer src="/static/js/vote_modal.js?v=1540000000"></script>
+  <!-- Alpine.js self-hosted to avoid CDN issues -->
+  <script defer src="/static/js/alpine.min.js?v=preview"></script>
+  <script defer src="/static/js/theme-toggle.js?v=preview"></script>
+</body>
+</html>

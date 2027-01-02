@@ -1,0 +1,75 @@
+..........................................................F............. [ 84%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+_____________ test_rejected_invoice_releases_key_and_allows_retry _____________
+
+async_client = <httpx.AsyncClient object at 0x0000029359C2E7B0>
+test_data = {'event': <app.models.event.Event object at 0x0000029359C25520>, 'team': <app.models.team.Team object at 0x0000029359C24920>}
+db_session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x0000029359C38680>
+provider_ok = (<AsyncMock id='2831889363936'>, <AsyncMock id='2831889441056'>)
+
+    @pytest.mark.asyncio
+    async def test_rejected_invoice_releases_key_and_allows_retry(async_client, test_data, db_session, provider_ok):
+        """SP, SQ, dan NQ semua ditolak → gagal, kunci lepas, retry bisa sukses lagi."""
+        inquiry, _ = provider_ok
+        inquiry.side_effect = [
+            duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+            duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+            duitku_service.DuitkuRejected('Payment method is inactive', '01'),
+        ]
+        rejected = await async_client.post('/api/v1/payments', json=body(test_data))
+        assert rejected.status_code == 400, rejected.text
+        failed = await latest_payment(test_data)
+        assert failed.status == PaymentStatus.FAILED
+        assert failed.idempotency_key is None
+        # SP ditolak lalu otomatis coba SQ dan NQ → tiga panggilan untuk satu request.
+        assert inquiry.await_count == 3
+    
+        inquiry.side_effect = None
+        retry = await async_client.post('/api/v1/payments', json=body(test_data))
+        assert retry.status_code == 200, retry.text
+>       assert inquiry.await_count == 3
+E       AssertionError: assert 4 == 3
+E        +  where 4 = <AsyncMock id='2831889363936'>.await_count
+
+tests\test_duitku_recovery.py:189: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-14 06:22:55,387 WARNING app.services.payment_service Duitku inquiry rejected for payment pay_ed4507122ab0 (method=SP, status=01, reason=Payment method is inactive)
+2026-12-14 06:22:55,579 INFO app.services.payment_service SP rejected for pay_ed4507122ab0, attempting auto-fallback to SQ
+2026-12-14 06:22:55,591 WARNING app.services.payment_service SQ fallback also rejected for payment pay_ed4507122ab0 (status=01, reason=Payment method is inactive)
+2026-12-14 06:22:55,773 INFO app.services.payment_service SQ rejected for pay_ed4507122ab0, attempting auto-fallback to NQ
+2026-12-14 06:22:55,786 WARNING app.services.payment_service NQ fallback also rejected for payment pay_ed4507122ab0 (status=01, reason=Payment method is inactive)
+2026-12-14 06:22:55,985 INFO app.middleware.request_log POST /api/v1/payments 400 849.0ms 127.0.0.1
+2026-12-14 06:22:56,168 INFO httpx HTTP Request: POST http://test/api/v1/payments "HTTP/1.1 400 Bad Request"
+2026-12-14 06:22:56,844 INFO app.middleware.request_log POST /api/v1/payments 200 483.2ms 127.0.0.1
+2026-12-14 06:22:57,021 INFO httpx HTTP Request: POST http://test/api/v1/payments "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+WARNING  app.services.payment_service:payment_service.py:442 Duitku inquiry rejected for payment pay_ed4507122ab0 (method=SP, status=01, reason=Payment method is inactive)
+INFO     app.services.payment_service:payment_service.py:462 SP rejected for pay_ed4507122ab0, attempting auto-fallback to SQ
+WARNING  app.services.payment_service:payment_service.py:496 SQ fallback also rejected for payment pay_ed4507122ab0 (status=01, reason=Payment method is inactive)
+INFO     app.services.payment_service:payment_service.py:462 SQ rejected for pay_ed4507122ab0, attempting auto-fallback to NQ
+WARNING  app.services.payment_service:payment_service.py:496 NQ fallback also rejected for payment pay_ed4507122ab0 (status=01, reason=Payment method is inactive)
+INFO     app.middleware.request_log:logging.py:32 POST /api/v1/payments 400 849.0ms 127.0.0.1
+INFO     httpx:_client.py:1786 HTTP Request: POST http://test/api/v1/payments "HTTP/1.1 400 Bad Request"
+INFO     app.middleware.request_log:logging.py:32 POST /api/v1/payments 200 483.2ms 127.0.0.1
+INFO     httpx:_client.py:1786 HTTP Request: POST http://test/api/v1/payments "HTTP/1.1 200 OK"
+============================== warnings summary ===============================
+tests/test_duitku.py: 525 warnings
+tests/test_duitku_recovery.py: 462 warnings
+  C:\Users\Indra\Downloads\rvd-2nd\.venv\Lib\site-packages\sqlalchemy\sql\schema.py:3596: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+
+tests/test_duitku_recovery.py::test_admin_confirm_paid_is_idempotent
+tests/test_duitku_recovery.py::test_admin_cancel_unpaid_requires_no_reference_or_absent_verdict
+  C:\Users\Indra\Downloads\rvd-2nd\.venv\Lib\site-packages\jwt\api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 19 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/test_duitku_recovery.py::test_admin_confirm_paid_is_idempotent
+tests/test_duitku_recovery.py::test_admin_cancel_unpaid_requires_no_reference_or_absent_verdict
+  C:\Users\Indra\Downloads\rvd-2nd\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 19 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_duitku_recovery.py::test_rejected_invoice_releases_key_and_allows_retry
+1 failed, 84 passed, 991 warnings in 925.01s (0:15:25)

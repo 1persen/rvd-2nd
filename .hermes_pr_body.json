@@ -1,0 +1,6 @@
+{
+  "title": "feat: event multi-category migrations, Duitku reconcile script, admin package-init fixes",
+  "head": "feat/duitku-payment-method-select",
+  "base": "main",
+  "body": "## Summary\n- Add missing migrations: `events.categories` (k5f6a7b8c9d0) & `audit_logs.deleted_at` (k6a7b8c9d0e1) - model was ahead of migrations; prod DB lacked both columns (500 on admin endpoints)\n- Accept `general` in event category literals (fixes 500 on admin events list) + multi-category checkboxes in admin event form\n- Duitku reconciliation moved to external systemd timer (`scripts/reconcile_duitku.py`) + lifespan extracted to `app/scheduler.py`, incl. tests\n- Register `supporter` repo & `bulk_service` in package inits; Tailwind build guard test\n\n## Deploy verification\nAll 8 admin API endpoints + admin SSR pages verified 200 on VPS (staging ahead of DNS cutover). Migrations applied on prod DB via alembic."
+}

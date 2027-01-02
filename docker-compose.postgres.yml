@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:18.4
+    container_name: rvd-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rvd_db
+      POSTGRES_USER: rvd_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rvd_user -d rvd_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rvd-net
+    # Port tidak diekspos ke luar (internal only)
+
+volumes:
+  pg_data:
+
+networks:
+  rvd-net:
+    driver: bridge
